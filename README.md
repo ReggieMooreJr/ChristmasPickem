@@ -9,3 +9,6 @@ From this folder run `npx surge . YOUR-NEW-SUBDOMAIN.surge.sh` (requires Node.js
 
 ## Data
 Entries, payment flags and results are stored in browser localStorage. This is a single-device offline-first tool, not a shared database or authenticated admin system. Export CSV for Excel/Google Sheets and JSON for full backup. Import replaces local data; do not import untrusted files. Clearing browser storage removes entries. Payment flags are manual, not payment processing. Ties split the collected pot; organizer must confirm paid entries and final results before settlement. Existing live-site data is not migrated.
+
+## Expanded reconstruction
+Six HTML pages, 27 clearly labeled SVG photo placeholders, local letters/deals/calendar, Secret Santa draw, and elf hunt. Original page names (except index and pickem), design, photos, dates, and content were not recovered. Replace placeholders with original photos and update image paths. All forms are local only; no shared backend, email delivery, or private Secret Santa messaging. Do not deploy over original without reviewing.
