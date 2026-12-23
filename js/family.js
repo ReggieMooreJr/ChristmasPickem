@@ -1,13 +1,20 @@
-
 /* CHRISTMAS HOMEPAGE SLIDESHOW */
 
 (() => {
+  "use strict";
+
   const slideshow = document.getElementById("slideshow");
 
   if (!slideshow) return;
 
   const status = document.getElementById("photo-status");
   const counter = document.getElementById("counter");
+  const previousButton = document.querySelector(
+    "[data-slide-direction='-1']"
+  );
+  const nextButton = document.querySelector(
+    "[data-slide-direction='1']"
+  );
 
   const apiURL =
     "https://api.github.com/repos/" +
@@ -15,83 +22,134 @@
     "contents/Images?ref=main";
 
   let slides = [];
-  let current = 0;
+  let currentSlide = 0;
   let timer;
+  let requestId = 0;
+
+  function setControlsEnabled(enabled) {
+    if (previousButton) previousButton.disabled = !enabled;
+    if (nextButton) nextButton.disabled = !enabled;
+  }
 
   function showSlide(index) {
     if (!slides.length) return;
 
-    current =
+    currentSlide =
       (index + slides.length) % slides.length;
 
-    slides.forEach((img, i) => {
-      img.classList.toggle("active", i === current);
+    slides.forEach((image, indexValue) => {
+      const active = indexValue === currentSlide;
+
+      image.classList.toggle("active", active);
+
+      if (active) {
+        image.setAttribute("aria-hidden", "false");
+      } else {
+        image.setAttribute("aria-hidden", "true");
+      }
     });
 
-    counter.textContent =
-      `${current + 1} / ${slides.length}`;
+    if (counter) {
+      counter.textContent =
+        `${currentSlide + 1} / ${slides.length}`;
+    }
+
+    setControlsEnabled(slides.length > 1);
+  }
+
+  function stopTimer() {
+    window.clearInterval(timer);
   }
 
   function startTimer() {
-    clearInterval(timer);
+    stopTimer();
 
     if (
       slides.length > 1 &&
-      !window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      timer = setInterval(() => {
-        showSlide(current + 1);
+      timer = window.setInterval(() => {
+        showSlide(currentSlide + 1);
       }, 5000);
     }
   }
 
-  window.changeSlide = direction => {
-    showSlide(current + direction);
-    startTimer();
-  };
+  document.querySelectorAll("[data-slide-direction]")
+    .forEach(button => {
+      button.addEventListener("click", () => {
+        const direction = Number(
+          button.dataset.slideDirection
+        );
+
+        if (!Number.isFinite(direction)) return;
+
+        showSlide(currentSlide + direction);
+        startTimer();
+      });
+    });
 
   function imagePath(file) {
-    return "./Images/" +
-      encodeURIComponent(file.name);
+    return `./Images/${encodeURIComponent(file.name)}`;
   }
 
   function verifyImage(file) {
     return new Promise(resolve => {
-      const img = new Image();
+      const image = new Image();
 
-      img.onload = () => resolve(img);
-      img.onerror = () => resolve(null);
-
-      img.src = imagePath(file);
+      image.onload = () => resolve(image);
+      image.onerror = () => resolve(null);
+      image.src = imagePath(file);
     });
   }
 
-  async function loadHomepage() {
-    try {
-      status.textContent = "Loading family photos...";
+  function createAltText(fileName, index) {
+    const name = fileName
+      .replace(/\.[^.]+$/, "")
+      .replace(/[_-]+/g, " ")
+      .replace(/\b\d+\b/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
 
+    if (name) {
+      return `Family Christmas memory: ${name}`;
+    }
+
+    return `Family Christmas memory ${index + 1}`;
+  }
+
+  async function loadHomepage() {
+    const thisRequest = ++requestId;
+
+    setControlsEnabled(false);
+
+    if (status) {
+      status.textContent = "Loading family photos...";
+    }
+
+    if (counter) {
+      counter.textContent = "Loading photos...";
+    }
+
+    try {
       const response = await fetch(apiURL);
 
       if (!response.ok) {
-        throw new Error(
-          "GitHub API status: " + response.status
-        );
+        throw new Error(`GitHub API status: ${response.status}`);
       }
 
       const files = await response.json();
 
+      if (thisRequest !== requestId) return;
+
       const images = files.filter(file =>
         file.type === "file" &&
-        /\.(jpg|jpeg|png|webp|gif|avif)$/i
-          .test(file.name)
+        /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(file.name)
       );
 
       const cards = [
-        ["santa-image", /santa|north.pole/i],
+        ["santa-image", /santa|north\.pole/i],
         ["deals-image", /deals|shopping/i],
-        ["secret-image", /secret|gift.exchange/i],
+        ["secret-image", /secret|gift\.exchange/i],
         ["nba-image", /nba|basketball|pickem/i],
         ["calendar-image", /calendar/i]
       ];
@@ -103,50 +161,54 @@
 
         if (!target) continue;
 
-        const file = images.find(f =>
-          !used.has(f.name) &&
-          pattern.test(f.name)
+        const file = images.find(candidate =>
+          !used.has(candidate.name) &&
+          pattern.test(candidate.name)
         );
 
         if (!file) continue;
 
-        const img = await verifyImage(file);
+        const image = await verifyImage(file);
 
-        if (img) {
+        if (image) {
           used.add(file.name);
-          img.alt = "";
-          target.appendChild(img);
+          image.alt = "";
+          target.appendChild(image);
         }
       }
 
       const photos = images
         .filter(file => !used.has(file.name))
-        .sort((a, b) =>
-          a.name.localeCompare(b.name, undefined, {
-            numeric: true
-          })
+        .sort((first, second) =>
+          first.name.localeCompare(
+            second.name,
+            undefined,
+            { numeric: true }
+          )
         );
 
       slideshow.querySelectorAll(".slide")
-        .forEach(img => img.remove());
+        .forEach(image => image.remove());
+
+      slides = [];
+      currentSlide = 0;
 
       for (const photo of photos) {
         if (slides.length >= 12) break;
 
-        const img = await verifyImage(photo);
+        const image = await verifyImage(photo);
 
-        if (!img) continue;
+        if (!image) continue;
 
-        img.className = "slide";
-        img.alt =
-          `Family Christmas memory ${slides.length + 1}`;
+        image.className = "slide";
+        image.alt = createAltText(
+          photo.name,
+          slides.length
+        );
 
-        slideshow.appendChild(img);
-        slides.push(img);
-
-        if (slides.length === 1) {
-          showSlide(0);
-        }
+        image.setAttribute("aria-hidden", "true");
+        slideshow.appendChild(image);
+        slides.push(image);
       }
 
       if (!slides.length) {
@@ -156,19 +218,35 @@
       showSlide(0);
       startTimer();
 
-      status.textContent =
-        `${slides.length} family photos loaded`;
+      if (status) {
+        status.textContent =
+          `${slides.length} family photo${slides.length === 1 ? "" : "s"} loaded`;
+      }
 
     } catch (error) {
-      status.textContent =
-        "Unable to load photos: " + error.message;
+      stopTimer();
+      setControlsEnabled(false);
 
-      counter.textContent = "0 / 12";
+      if (status) {
+        status.textContent =
+          `Unable to load photos: ${error.message}`;
+      }
+
+      if (counter) {
+        counter.textContent = "0 photos";
+      }
 
       console.error(error);
     }
   }
 
-  loadHomepage();
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopTimer();
+    } else {
+      startTimer();
+    }
+  });
 
+  loadHomepage();
 })();
