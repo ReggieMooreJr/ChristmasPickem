@@ -1,455 +1,238 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moore-Ross Family Christmas</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<style>
-* {
-  box-sizing: border-box;
-}
+  <title>Moore-Ross Family Christmas 2026</title>
 
-body {
-  margin: 0;
-  font-family: Georgia, Arial, sans-serif;
-  background: #071e17;
-  color: white;
-}
+  <meta name="description" content="Moore-Ross Family Christmas celebrations, memories, games and holiday activities.">
 
-header {
-  text-align: center;
-  padding: 35px 15px;
-  background: linear-gradient(135deg, #750d19, #b91c32);
-  border-bottom: 4px solid #d4af37;
-}
+  <link rel="stylesheet" href="./css/styles.css?v=3">
 
-header h1 {
-  font-size: clamp(28px, 6vw, 48px);
-  margin: 12px 0;
-}
-
-header p {
-  color: #f9df9b;
-}
-
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 15px;
-  padding: 18px;
-  background: #103b29;
-}
-
-nav a {
-  color: white;
-  text-decoration: none;
-  font-size: 14px;
-}
-
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 20px;
-}
-
-.slideshow {
-  position: relative;
-  height: clamp(300px, 60vw, 550px);
-  overflow: hidden;
-  background: #102a20;
-  border: 3px solid #d4af37;
-  border-radius: 20px;
-}
-
-.slide {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  transition: opacity 1s ease;
-}
-
-.slide.active {
-  opacity: 1;
-}
-
-.arrow {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: #0009;
-  color: white;
-  border: none;
-  padding: 15px;
-  font-size: 24px;
-  cursor: pointer;
-  border-radius: 8px;
-  z-index: 3;
-}
-
-.previous { left: 10px; }
-.next { right: 10px; }
-
-.counter {
-  position: absolute;
-  bottom: 12px;
-  right: 12px;
-  background: #000a;
-  padding: 8px 15px;
-  border-radius: 20px;
-  z-index: 3;
-}
-
-.message {
-  text-align: center;
-  padding: 30px 10px;
-}
-
-h2 {
-  color: #f5d77b;
-  text-align: center;
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 20px;
-}
-
-.card {
-  display: flex;
-  flex-direction: column;
-  background: #103b29;
-  border: 1px solid #d4af37;
-  border-radius: 16px;
-  overflow: hidden;
-  color: white;
-  text-decoration: none;
-  transition: transform .2s;
-}
-
-.card:hover {
-  transform: translateY(-5px);
-}
-
-.card-image {
-  height: 180px;
-  position: relative;
-  background: linear-gradient(135deg, #821525, #123d2b);
-  display: grid;
-  place-items: center;
-  font-size: 80px;
-}
-
-.card-image img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.card-body {
-  padding: 20px;
-}
-
-.card-body h3 {
-  color: #f5d77b;
-  margin-top: 0;
-}
-
-.card-body p {
-  line-height: 1.5;
-}
-
-.open {
-  display: inline-block;
-  background: #a71930;
-  padding: 10px 18px;
-  border-radius: 8px;
-  color: white;
-}
-
-footer {
-  margin-top: 35px;
-  padding: 30px;
-  text-align: center;
-  background: #750d19;
-  border-top: 3px solid #d4af37;
-}
-
-#photo-status {
-  text-align: center;
-  color: #f5d77b;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slide, .card {
-    transition: none;
-  }
-}
-</style>
+  <script src="./js/family.js?v=3" defer></script>
 </head>
 
-<body>
-
-<header>
-  <div>🎄 EST. WITH LOVE 🎄</div>
-  <h1>Moore-Ross Family Christmas</h1>
-  <p>Family • Faith • Love • Christmas Memories</p>
-</header>
-
-<nav>
-  <a href="index.html">Home</a>
-  <a href="santa.html">Letters to Santa</a>
-  <a href="deals.html">Deals</a>
-  <a href="secret-santa.html">Secret Santa</a>
-  <a href="pickem.html">NBA Pick’em</a>
-  <a href="calendar.html">Calendar</a>
-</nav>
-
-<main>
-
-<h2>Our Family Christmas Memories</h2>
-
-<div class="slideshow" id="slideshow">
-
-  <button class="arrow previous"
-    aria-label="Previous photo"
-    onclick="changeSlide(-1)">&#10094;</button>
-
-  <button class="arrow next"
-    aria-label="Next photo"
-    onclick="changeSlide(1)">&#10095;</button>
-
-  <div class="counter" id="counter">0 / 12</div>
-
-</div>
-
-<p id="photo-status" role="status">
-  Loading family photos...
-</p>
-
-<div class="message">
-  <h2>Welcome to Our Family Christmas</h2>
-  <p>
-    Celebrating the memories, traditions,
-    laughter and love that bring our family together.
-  </p>
-</div>
-
-<h2>Christmas Headquarters</h2>
-
-<div class="cards">
-
-  <a class="card" href="santa.html">
-    <div class="card-image" id="santa-image">🎅</div>
-    <div class="card-body">
-      <h3>Letters to Santa</h3>
-      <p>Send your Christmas wishes to the North Pole.</p>
-      <span class="open">Write a Letter →</span>
-    </div>
-  </a>
-
-  <a class="card" href="deals.html">
-    <div class="card-image" id="deals-image">🎁</div>
-    <div class="card-body">
-      <h3>Christmas Deals</h3>
-      <p>Explore holiday shopping and gift ideas.</p>
-      <span class="open">View Deals →</span>
-    </div>
-  </a>
-
-  <a class="card" href="secret-santa.html">
-    <div class="card-image" id="secret-image">🤫</div>
-    <div class="card-body">
-      <h3>Secret Santa</h3>
-      <p>Celebrate our family gift exchange.</p>
-      <span class="open">Secret Santa →</span>
-    </div>
-  </a>
-
-  <a class="card" href="pickem.html">
-    <div class="card-image" id="nba-image">🏀</div>
-    <div class="card-body">
-      <h3>NBA Christmas Pick’em</h3>
-      <p>Make your basketball picks and compete against the family.</p>
-      <span class="open">Make Your Picks →</span>
-    </div>
-  </a>
-
-  <a class="card" href="calendar.html">
-    <div class="card-image" id="calendar-image">📅</div>
-    <div class="card-body">
-      <h3>Family Christmas Calendar</h3>
-      <p>Keep track of our holiday activities and celebrations.</p>
-      <span class="open">View Calendar →</span>
-    </div>
-  </a>
-
-</div>
-
-</main>
-
-<footer>
-  <h2>🎄 Merry Christmas! 🎄</h2>
-  <p>From the Moore-Ross Family</p>
-  <p>Christmas 2026</p>
-</footer>
+<body class="home-page">
 
-<script>
+  <header>
+    <span>🎄 CHRISTMAS 2026 🎄</span>
 
-const owner = "ReggieMooreJr";
-const repo = "ChristmasPickem";
-const folder = "Images";
+    <h1>Moore-Ross Family Christmas</h1>
 
-const apiURL =
-  `https://api.github.com/repos/${owner}/${repo}/contents/${folder}?ref=main`;
+    <p>Family • Faith • Love • Tradition</p>
+  </header>
 
-let slides = [];
-let current = 0;
-let timer;
+  <nav aria-label="Main navigation">
+    <a href="./index.html">Home</a>
+    <a href="./santa.html">Letters to Santa</a>
+    <a href="./deals.html">Christmas Deals</a>
+    <a href="./secret-santa.html">Secret Santa</a>
+    <a href="./pickem.html">NBA Pick’em</a>
+    <a href="./calendar.html">Calendar</a>
+  </nav>
 
-function showSlide(index) {
-  if (!slides.length) return;
+  <main>
 
-  current = (index + slides.length) % slides.length;
+    <!-- FAMILY PHOTO SLIDESHOW -->
 
-  slides.forEach((slide, i) => {
-    slide.classList.toggle("active", i === current);
-  });
+    <h2>Our Family Christmas Memories</h2>
 
-  document.getElementById("counter").textContent =
-    `${current + 1} / ${slides.length}`;
-}
+    <div class="slideshow" id="slideshow">
 
-function changeSlide(direction) {
-  showSlide(current + direction);
-  restartTimer();
-}
+      <button
+        type="button"
+        class="arrow previous"
+        aria-label="Previous photo"
+        onclick="changeSlide(-1)">
+        &#10094;
+      </button>
 
-function restartTimer() {
-  clearInterval(timer);
+      <button
+        type="button"
+        class="arrow next"
+        aria-label="Next photo"
+        onclick="changeSlide(1)">
+        &#10095;
+      </button>
 
-  if (slides.length > 1 &&
-      !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    timer = setInterval(() => {
-      showSlide(current + 1);
-    }, 5000);
-  }
-}
+      <div class="counter" id="counter">
+        0 / 12
+      </div>
 
-async function loadImages() {
+    </div>
 
-  const status = document.getElementById("photo-status");
-  const slideshow = document.getElementById("slideshow");
+    <p id="photo-status" role="status">
+      Loading family photos...
+    </p>
 
-  try {
+    <!-- WELCOME MESSAGE -->
 
-    const response = await fetch(apiURL);
+    <div class="message">
 
-    if (!response.ok) {
-      throw new Error("Unable to access Images folder");
-    }
+      <h2>Welcome to Our Family Christmas!</h2>
 
-    const files = await response.json();
+      <p>
+        Celebrating the memories, laughter, love
+        and traditions that bring the Moore-Ross
+        family together.
+      </p>
 
-    const images = files.filter(file =>
-      file.type === "file" &&
-      /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(file.name)
-    );
+      <p>
+        Explore our Christmas activities,
+        make your NBA predictions, exchange gifts
+        and create unforgettable memories.
+      </p>
 
-    const cardImages = [
-      { id: "santa-image", pattern: /santa|north.pole/i },
-      { id: "deals-image", pattern: /deal|shopping/i },
-      { id: "secret-image", pattern: /secret|gift.exchange/i },
-      { id: "nba-image", pattern: /nba|basketball|pickem/i },
-      { id: "calendar-image", pattern: /calendar/i }
-    ];
+    </div>
 
-    const used = new Set();
+    <!-- NAVIGATION CARDS -->
 
-    cardImages.forEach(card => {
-      const file = images.find(image =>
-        !used.has(image.name) &&
-        card.pattern.test(image.name)
-      );
+    <h2>Christmas Headquarters</h2>
 
-      if (file) {
-        used.add(file.name);
+    <div class="cards">
 
-        const img = document.createElement("img");
+      <!-- LETTERS TO SANTA -->
 
-        img.src = "./Images/" +
-          encodeURIComponent(file.name);
+      <a class="card" href="./santa.html">
 
-        img.alt = "";
-        img.onerror = () => img.remove();
+        <div class="card-image" id="santa-image">
+          🎅
+        </div>
 
-        document.getElementById(card.id).appendChild(img);
-      }
-    });
+        <div class="card-body">
 
-    const photos = images
-      .filter(file => !used.has(file.name))
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .slice(0, 12);
+          <h3>Letters to Santa</h3>
 
-    if (!photos.length) {
-      throw new Error("No compatible photos found");
-    }
+          <p>
+            Send your Christmas wishes
+            straight to the North Pole.
+          </p>
 
-    photos.forEach((photo, index) => {
+          <span class="open">
+            Write a Letter →
+          </span>
 
-      const img = document.createElement("img");
+        </div>
 
-      img.src = "./Images/" +
-        encodeURIComponent(photo.name);
+      </a>
 
-      img.alt = `Family Christmas memory ${index + 1}`;
+      <!-- CHRISTMAS DEALS -->
 
-      img.className = "slide";
+      <a class="card" href="./deals.html">
 
-      img.addEventListener("error", () => {
-        slides = slides.filter(slide => slide !== img);
-        img.remove();
+        <div class="card-image" id="deals-image">
+          🎁
+        </div>
 
-        if (slides.length) {
-          showSlide(current);
-        } else {
-          status.textContent = "Photos could not be displayed.";
-          document.getElementById("counter").textContent = "0 / 12";
-        }
-      });
+        <div class="card-body">
 
-      slideshow.appendChild(img);
-      slides.push(img);
+          <h3>Christmas Deals</h3>
 
-    });
+          <p>
+            Discover holiday savings,
+            shopping deals and gift ideas.
+          </p>
 
-    showSlide(0);
-    restartTimer();
+          <span class="open">
+            View Deals →
+          </span>
 
-    status.textContent =
-      `${photos.length} family photos selected`;
+        </div>
 
-  } catch (error) {
+      </a>
 
-    status.textContent =
-      "Unable to load family photos. Check the Images folder and repository access.";
+      <!-- SECRET SANTA -->
 
-    console.error(error);
+      <a class="card" href="./secret-santa.html">
 
-  }
-}
+        <div class="card-image" id="secret-image">
+          🎄
+        </div>
 
-loadImages();
+        <div class="card-body">
 
-</script>
+          <h3>Secret Santa</h3>
+
+          <p>
+            Join our family gift exchange
+            and discover your Secret Santa assignment.
+          </p>
+
+          <span class="open">
+            Secret Santa →
+          </span>
+
+        </div>
+
+      </a>
+
+      <!-- NBA CHRISTMAS PICKEM -->
+
+      <a class="card" href="./pickem.html">
+
+        <div class="card-image" id="nba-image">
+          🏀
+        </div>
+
+        <div class="card-body">
+
+          <h3>NBA Christmas Pick’em</h3>
+
+          <p>
+            Predict the Christmas Day basketball
+            winners and compete for family bragging rights.
+          </p>
+
+          <span class="open">
+            Make Your Picks →
+          </span>
+
+        </div>
+
+      </a>
+
+      <!-- CHRISTMAS CALENDAR -->
+
+      <a class="card" href="./calendar.html">
+
+        <div class="card-image" id="calendar-image">
+          📅
+        </div>
+
+        <div class="card-body">
+
+          <h3>Family Christmas Calendar</h3>
+
+          <p>
+            Stay connected with family events,
+            holiday activities and celebrations.
+          </p>
+
+          <span class="open">
+            View Calendar →
+          </span>
+
+        </div>
+
+      </a>
+
+    </div>
+
+  </main>
+
+  <footer>
+
+    <h2>🎄 Merry Christmas! 🎄</h2>
+
+    <p>With love from the Moore-Ross Family</p>
+
+    <p>Christmas 2026</p>
+
+    <p>Family is the greatest gift of all.</p>
+
+  </footer>
 
 </body>
 </html>
