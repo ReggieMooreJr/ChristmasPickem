@@ -1,1 +1,226 @@
-*{box-sizing:border-box}body{margin:0;background:#102c25;color:#fff9e9;font:16px/1.6 system-ui,sans-serif}main{max-width:850px;margin:auto;padding:24px}header{text-align:center;padding:45px 12px;background:linear-gradient(145deg,#164b39,#792b36);border:1px solid #b99a55;border-radius:22px}header span{letter-spacing:3px;color:#f3d28a}h1{font: bold clamp(32px,6vw,55px)/1.15 Georgia,serif;margin:16px 0}h2{font-family:Georgia,serif}section{background:#fff9e9;color:#18372b;border-radius:16px;padding:24px;margin:20px 0}a{color:inherit}nav{margin-bottom:12px}button,.button{display:inline-block;border:0;border-radius:9px;background:#8c2636;color:white;padding:12px 20px;font:inherit;font-weight:bold;text-decoration:none;cursor:pointer;margin:8px 8px 8px 0}label{display:block;margin:12px 0}input:not([type=radio]):not([type=checkbox]),select{display:block;width:100%;padding:10px;border:1px solid #a5aa9e;border-radius:7px;font:inherit}fieldset{border:1px solid #c9c6b8;border-radius:10px;margin:12px 0}fieldset label{display:inline-block;margin:8px 20px 8px 0}table{border-collapse:collapse;width:100%}td,th{padding:8px;text-align:left;border-bottom:1px solid #ddd}.scroll{overflow:auto}#status{font-weight:bold}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d2a749;outline-offset:3px}
+
+/* CHRISTMAS HOMEPAGE 2026 */
+
+body.home-page {
+  margin: 0;
+  background: #071e17;
+  color: #fff9ed;
+  font-family: Arial, sans-serif;
+}
+
+.home-page * {
+  box-sizing: border-box;
+}
+
+.home-page header {
+  padding: 40px 16px;
+  text-align: center;
+  background: linear-gradient(135deg, #650d19, #a71930);
+  border: 0;
+  border-bottom: 3px solid #d4af37;
+  border-radius: 0;
+}
+
+.home-page header h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(28px, 6vw, 52px);
+  margin: 12px 0;
+  color: #ffffff;
+}
+
+.home-page header p {
+  color: #f5d77b;
+}
+
+.home-page nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px;
+  background: #123c2c;
+}
+
+.home-page nav a {
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.home-page main {
+  max-width: 1200px;
+  margin: auto;
+  padding: 20px;
+}
+
+.home-page h2 {
+  color: #f5d77b;
+  text-align: center;
+  font-family: Georgia, serif;
+}
+
+.home-page .slideshow {
+  position: relative;
+  height: clamp(280px, 65vw, 550px);
+  overflow: hidden;
+  background: #102a20;
+  border: 3px solid #d4af37;
+  border-radius: 18px;
+}
+
+.home-page .slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.home-page .slide.active {
+  opacity: 1;
+}
+
+.home-page .arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  background: rgba(0,0,0,0.65);
+  color: white;
+  padding: 12px;
+  margin: 0;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.home-page .previous {
+  left: 12px;
+}
+
+.home-page .next {
+  right: 12px;
+}
+
+.home-page .counter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  z-index: 5;
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(0,0,0,0.7);
+}
+
+.home-page #photo-status {
+  text-align: center;
+  color: #f5d77b;
+  font-size: 13px;
+}
+
+.home-page .message {
+  text-align: center;
+  padding: 24px 12px;
+}
+
+.home-page .cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.home-page .card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #123c2c;
+  border: 1px solid #d4af37;
+  border-radius: 16px;
+  color: white;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.home-page .card:hover {
+  transform: translateY(-4px);
+}
+
+.home-page .card-image {
+  position: relative;
+  height: 190px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(135deg, #86192a, #164b39);
+  font-size: 76px;
+}
+
+.home-page .card-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-page .card-body {
+  padding: 20px;
+  flex: 1;
+}
+
+.home-page .card-body h3 {
+  color: #f5d77b;
+  margin: 0 0 12px;
+}
+
+.home-page .card-body p {
+  color: #ffffff;
+  line-height: 1.6;
+}
+
+.home-page .open {
+  display: inline-block;
+  padding: 10px 15px;
+  background: #a71930;
+  border-radius: 8px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.home-page footer {
+  margin-top: 35px;
+  padding: 25px;
+  text-align: center;
+  background: #750d19;
+  border-top: 3px solid #d4af37;
+}
+
+@media (max-width: 800px) {
+  .home-page .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .home-page main {
+    padding: 12px;
+  }
+
+  .home-page .cards {
+    grid-template-columns: 1fr;
+  }
+
+  .home-page .card-image {
+    height: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page .slide,
+  .home-page .card {
+    transition: none;
+  }
+}
