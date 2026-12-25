@@ -128,7 +128,7 @@ body.home-page {
 
 .home-page .cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -224,3 +224,20 @@ body.home-page {
     transition: none;
   }
 }
+
+#thumbnails {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:16px auto;
+}
+#thumbnails button {
+  border:2px solid transparent;
+  border-radius:8px;
+  background:transparent;
+  padding:2px;
+  cursor:pointer;
+}
+#thumbnails button[aria-pressed=true],#thumbnails button:hover {border-color:#c79238}
+#thumbnails img {display:block;width:clamp(40px,6vw,80px);aspect-ratio:1;object-fit:cover;border-radius:4px}

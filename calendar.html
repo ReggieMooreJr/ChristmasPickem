@@ -1,6 +1,138 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Family Calendar &amp; Birthdays</title><link rel="stylesheet" href="css/styles.css"><link rel="stylesheet" href="css/subpages.css?v=1"></head>
-<body class="subpage">
-<nav class="site-nav" aria-label="Family website"><div class="shell nav-inner"><a href="index.html" class="site-brand">Moore Ross Christmas</a><div class="nav-links"><a href="index.html">Home</a><a href="santa.html">Santa Letters</a><a href="deals.html">Temu Deals</a><a href="secret-santa.html">Secret Santa</a><a href="pickem.html">Pick’em</a><a href="calendar.html" aria-current="page">Calendar</a></div></div></nav>
-<header class="page-hero"><div class="shell"><p class="eyebrow">Family gatherings</p><h1>Family Calendar &amp; Birthdays</h1><p class="hero-description">Keep track of birthdays, celebrations and family events.</p></div></header>
-<main class="shell page-content"><div class="content-grid"><section><div class="gold-rule"></div><h2>Upcoming events</h2><div data-list="events" class="saved-list" aria-live="polite"></div></section><section><h2>Add an event</h2><form data-save="events"><label>Event<input name="Event" required maxlength="200"></label><label>Date<input name="Date" type="date" required></label><button>Save event</button></form><p class="form-status" role="status"></p></section></div></main><script src="js/subpages.js"></script></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Calendar &amp; Birthdays</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <link rel="stylesheet" href="css/subpages.css?v=1" />
+    <link rel="stylesheet" href="css/calendar.css" />
+  </head>
+  <body class="subpage">
+    <nav class="site-nav" aria-label="Family website">
+      <div class="shell nav-inner">
+        <a href="index.html" class="site-brand">Moore Ross Christmas</a>
+        <div class="nav-links">
+          <a href="index.html">Home</a><a href="santa.html">Santa Letters</a
+          ><a href="deals.html">Temu Deals</a><a href="pickem.html">Pick’em</a
+          ><a href="calendar.html" aria-current="page">Calendar</a>
+        </div>
+      </div>
+    </nav>
+    <header class="page-hero">
+      <div class="shell">
+        <p class="eyebrow">Family calendar</p>
+        <h1>Moore Ross Family Calendar</h1>
+        <p class="hero-description">
+          Birthdays, parties, games and get-togethers, all in one place.
+        </p>
+      </div>
+    </header>
+    <main class="shell page-content">
+      <div class="tools">
+        <button id="today">Today</button
+        ><a class="rules-link" href="#addf">+ Add an event</a>
+      </div>
+      <p role="status" id="sync"></p>
+      <section>
+        <div class="wrap calcols">
+          <div>
+            <div class="calhead">
+              <button id="prev" type="button" aria-label="Previous month">
+                &lsaquo;
+              </button>
+              <h2 id="mname" aria-live="polite">&nbsp;</h2>
+              <button id="next" type="button" aria-label="Next month">
+                &rsaquo;
+              </button>
+            </div>
+            <div id="grid"></div>
+            <p id="selected" aria-live="polite">
+              Choose a day to see events and fill in the date below.
+            </p>
+          </div>
+          <div>
+            <div class="gold-rule"></div>
+            <h2>Coming up</h2>
+            <ul class="uplist" id="up">
+              <li class="none">Loading...</li>
+            </ul>
+            <div class="soon">
+              <b>Add your family's birthdays!</b>
+              <p style="margin: 8px 0 0">
+                Maya, Gino, Antonio, Neil Jr, Tisha and Vito: add your family's
+                birthdays with the form below so nobody gets missed.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="event-box">
+        <div class="narrow">
+          <div class="gold-rule"></div>
+          <h2>Add an event</h2>
+          <p class="note">
+            Everyone who visits this page can see the events, so keep addresses
+            and phone numbers off it.
+          </p>
+          <form id="addf" tabindex="-1">
+            <div class="field">
+              <label for="ct">Event name</label
+              ><input
+                id="ct"
+                name="title"
+                required
+                maxlength="120"
+                placeholder="Example: Family dinner at Clara's"
+              />
+            </div>
+            <div class="field">
+              <label for="cd">Date</label
+              ><input
+                id="cd"
+                name="date"
+                type="date"
+                required
+                min="2025-01-01"
+                max="2030-12-31"
+              />
+            </div>
+            <div class="field">
+              <label for="cti">Time (optional)</label
+              ><input
+                id="cti"
+                name="time"
+                maxlength="20"
+                placeholder="Example: 6:00 PM"
+              />
+            </div>
+            <div class="field">
+              <label for="cw">Your name</label
+              ><input
+                id="cw"
+                name="who"
+                required
+                maxlength="60"
+                autocomplete="given-name"
+              />
+            </div>
+            <input
+              type="text"
+              name="_honey"
+              style="display: none"
+              tabindex="-1"
+              autocomplete="off"
+            />
+            <button class="btn" type="submit">Add to the calendar</button>
+            <button type="button" id="google-event">Open in Google Calendar ↗</button>
+            <div class="msg" role="status"></div>
+          </form>
+          <p>To add an event directly to Google Calendar, enter the event and date, then choose <b>Open in Google Calendar</b>. Select <b>Family</b> and save. This won’t post it on the public website.</p>
+        </div>
+      </section>
+    </main>
+    <footer>Merry Christmas from the Moore Ross family &middot; 2026</footer>
+    <script src="js/birthdays.js"></script>
+    <script src="js/calendar.js?v=2"></script>
+  </body>
+</html>

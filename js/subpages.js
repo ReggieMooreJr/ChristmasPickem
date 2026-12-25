@@ -33,12 +33,4 @@
       } catch(e){if(status)status.textContent='Unable to save locally. Check your browser storage and fields.';}
     });
   });
-  const draw=document.getElementById('draw');
-  if(draw)draw.addEventListener('click',()=>{
-    const status=draw.parentElement.querySelector('.form-status'),names=[...new Set(document.getElementById('names').value.split(/\n/).map(x=>x.trim()).filter(Boolean))];
-    if(names.length<2){if(status)status.textContent='Enter at least two unique names.';return;}
-    for(let i=names.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[names[i],names[j]]=[names[j],names[i]];}
-    document.getElementById('assignments').textContent=names.map((name,i)=>name+' → '+names[(i+1)%names.length]).join('\n');
-    if(status)status.textContent='Names drawn. Keep assignments private.';
-  });
 })();

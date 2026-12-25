@@ -1,4 +1,4 @@
-/* Shared family.js v5: homepage, Secret Santa, Christmas Deals */
+/* Shared family.js v6: homepage, Christmas Deals */
 /* CHRISTMAS HOMEPAGE SLIDESHOW */
 
 (() => {
@@ -17,11 +17,8 @@
     "[data-slide-direction='1']"
   );
 
-  const apiURL =
-    "https://api.github.com/repos/" +
-    "ReggieMooreJr/ChristmasPickem/" +
-    "contents/Images?ref=main";
-
+  const gallery = ['IMG_1760.jpeg', 'IMG_1761.jpeg', 'IMG_1762.jpeg', 'photo-01.jpg', 'photo-02.jpg', 'photo-03.jpg', 'photo-04.jpg', 'photo-05.jpg', 'photo-06.jpg', 'photo-07.jpg', 'photo-08.jpg', 'photo-09.jpg'];
+  const thumbnails = document.getElementById("thumbnails");
   let slides = [];
   let currentSlide = 0;
   let timer;
@@ -41,6 +38,7 @@
     slides.forEach((image, indexValue) => {
       const active = indexValue === currentSlide;
 
+      thumbnails.children[indexValue].setAttribute("aria-pressed",String(active));
       image.classList.toggle("active", active);
 
       if (active) {
@@ -132,25 +130,10 @@
     }
 
     try {
-      const response = await fetch(apiURL);
-
-      if (!response.ok) {
-        throw new Error(`GitHub API status: ${response.status}`);
-      }
-
-      const files = await response.json();
-
-      if (thisRequest !== requestId) return;
-
-      const images = files.filter(file =>
-        file.type === "file" &&
-        /\.(jpg|jpeg|png|webp|gif|avif)$/i.test(file.name)
-      );
-
+      const images = gallery.map(name => ({name}));
       const cards = [
         ["santa-image", /santa|north\.pole/i],
         ["deals-image", /deals|shopping/i],
-        ["secret-image", /secret|gift\.exchange/i],
         ["nba-image", /nba|basketball|pickem/i],
         ["calendar-image", /calendar/i]
       ];
@@ -191,11 +174,12 @@
       slideshow.querySelectorAll(".slide")
         .forEach(image => image.remove());
 
+      thumbnails.replaceChildren();
       slides = [];
       currentSlide = 0;
 
       for (const photo of photos) {
-        if (slides.length >= 12) break;
+
 
         const image = await verifyImage(photo);
 
@@ -209,6 +193,16 @@
 
         image.setAttribute("aria-hidden", "true");
         slideshow.appendChild(image);
+        const position = slides.length;
+        const thumb = document.createElement("button");
+        thumb.type = "button";
+        thumb.setAttribute("aria-label", "Show photo " + (position+1));
+        const preview = new Image();
+        preview.alt = "";
+        preview.src = image.src;
+        thumb.append(preview);
+        thumb.onclick = () => {showSlide(position);startTimer()};
+        thumbnails.append(thumb);
         slides.push(image);
       }
 
@@ -252,194 +246,6 @@
   loadHomepage();
 })();
 
-
-/* SECRET SANTA */
-(() => {
-  "use strict";
-  if (!document.getElementById("participant-form")) return;
-
-  const storageKey = "mooreRoss.secretSanta.v1";
-
-  let state = {
-    participants: [],
-    assignments: []
-  };
-
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(storageKey)
-    );
-
-    if (saved &&
-        Array.isArray(saved.participants) &&
-        Array.isArray(saved.assignments)) {
-      state = saved;
-    }
-  } catch (error) {
-    console.warn("Unable to load saved draw", error);
-  }
-
-  const get = id => document.getElementById(id);
-
-  function save() {
-    try {
-      localStorage.setItem(
-        storageKey,
-        JSON.stringify(state)
-      );
-      return true;
-    } catch (error) {
-      get("draw-status").textContent =
-        "Browser storage unavailable. Keep this page open.";
-      return false;
-    }
-  }
-
-  function render() {
-    const list = get("participant-list");
-    const select = get("reveal-name");
-    const locked = state.assignments.length > 0;
-
-    list.replaceChildren();
-    select.replaceChildren(
-      new Option("Select your name", "")
-    );
-
-    state.participants.forEach(name => {
-      const item = document.createElement("li");
-      item.textContent = name;
-      list.appendChild(item);
-
-      select.add(new Option(name, name));
-    });
-
-    get("participant-count").textContent =
-      `${state.participants.length} participants`;
-
-    get("participant-name").disabled = locked;
-
-    get("participant-form")
-      .querySelector("button").disabled = locked;
-
-    get("draw-button").disabled =
-      locked || state.participants.length < 2;
-
-    get("reveal-button").disabled = !locked;
-    get("assignment").textContent = "";
-
-    get("draw-status").textContent = locked
-      ? "Assignments generated. Select your name."
-      : "Add at least two participants to begin.";
-  }
-
-  get("participant-form").addEventListener(
-    "submit", event => {
-      event.preventDefault();
-
-      if (state.assignments.length) return;
-
-      const input = get("participant-name");
-      const name = input.value.trim();
-
-      if (!name) return;
-
-      const duplicate = state.participants.some(
-        person =>
-          person.toLowerCase() === name.toLowerCase()
-      );
-
-      if (duplicate) {
-        alert("This participant already exists.");
-        return;
-      }
-
-      state.participants.push(name);
-      input.value = "";
-      render();
-      save();
-    }
-  );
-
-  get("draw-button").addEventListener(
-    "click", () => {
-
-      if (state.assignments.length) return;
-
-      if (state.participants.length < 2) {
-        alert("At least two participants are required.");
-        return;
-      }
-
-      const shuffled = [...state.participants];
-
-      for (let i = shuffled.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-
-        [shuffled[i], shuffled[j]] =
-          [shuffled[j], shuffled[i]];
-      }
-
-      state.assignments = shuffled.map(
-        (name, index) => ({
-          giver: name,
-          receiver:
-            shuffled[(index + 1) % shuffled.length]
-        })
-      );
-
-      render();
-      save();
-    }
-  );
-
-  get("reveal-button").addEventListener(
-    "click", () => {
-
-      const name = get("reveal-name").value;
-
-      const match = state.assignments.find(
-        entry => entry.giver === name
-      );
-
-      get("assignment").textContent = match
-        ? `🎁 You are shopping for ${match.receiver}!`
-        : "Select your name first.";
-    }
-  );
-
-  get("hide-button").addEventListener(
-    "click", () => {
-      get("assignment").textContent = "";
-      get("reveal-name").value = "";
-    }
-  );
-
-  get("reveal-name").addEventListener(
-    "change", () => {
-      get("assignment").textContent = "";
-    }
-  );
-
-  get("reset-button").addEventListener(
-    "click", () => {
-
-      if (!confirm(
-        "Delete all participants and assignments?"
-      )) return;
-
-      state = {
-        participants: [],
-        assignments: []
-      };
-
-      render();
-      save();
-    }
-  );
-
-  render();
-
-})();
 
 /* CHRISTMAS DEALS */
 (() => {

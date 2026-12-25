@@ -1,0 +1,136 @@
+name: Update DEV, QA or UAT
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Site to update from the selected branch
+        required: true
+        type: choice
+        options: [dev, qa, uat]
+permissions:
+  contents: read
+concurrency:
+  group: surge-preview-${{ inputs.target }}
+  cancel-in-progress: false
+jobs:
+  quality-gate:
+    if: contains(fromJSON('["dev","qa","uat"]'), inputs.target)
+    name: Website quality gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v7
+
+      - name: Run regression tests with Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-playwright pytest-html
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          python -m playwright install --with-deps chromium
+
+      - name: Validate required website files
+        run: |
+          test -f index.html
+          test -d Images
+          test -d tests
+
+      - name: Start local website
+        run: |
+          python -m http.server 8000 > /tmp/site.log 2>&1 &
+          curl --retry 10 --retry-connrefused \
+            --retry-delay 1 --fail http://localhost:8000/
+
+      - name: Execute production regression
+        run: |
+          pytest tests/ -v \
+            --junitxml=prod-results.xml \
+            --html=prod-test-report.html \
+            --self-contained-html
+        env:
+          BASE_URL: http://localhost:8000
+
+      - name: Publish production test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-test-results
+          path: |
+            prod-results.xml
+            prod-test-report.html
+
+      - name: Build production website
+        run: |
+          mkdir -p dist
+          rsync -av --prune-empty-dirs \
+            --include='*/' \
+            --include='/source_code/source.pdf' \
+            --include='*.html' \
+            --include='*.css' \
+            --include='*.js' \
+            --include='*.png' \
+            --include='*.jpg' \
+            --include='*.jpeg' \
+            --include='*.webp' \
+            --include='*.svg' \
+            --include='*.gif' \
+            --include='*.ico' \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='tests/' \
+            --exclude='dist/' \
+            --exclude='*-test-report.html' \
+            --exclude='*' ./ dist/
+
+      - name: Upload production website
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-website
+          path: dist/
+
+  deploy-surge:
+    name: Deploy preview
+    needs: quality-gate
+    runs-on: ubuntu-latest
+
+    environment:
+      name: ${{ inputs.target }}
+      url: https://moore-ross-family-christmas-${{ inputs.target }}.surge.sh/
+
+    steps:
+      - name: Download validated production website
+        uses: actions/download-artifact@v8
+        with:
+          name: production-website
+          path: dist/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Deploy preview to Surge
+        run: |
+          npx --yes surge ./dist \
+            moore-ross-family-christmas-${{ inputs.target }}.surge.sh
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+
+      - name: Surge preview smoke test
+        run: |
+          curl --fail --retry 5 \
+            https://moore-ross-family-christmas-${{ inputs.target }}.surge.sh/

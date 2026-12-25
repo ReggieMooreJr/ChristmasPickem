@@ -36,6 +36,8 @@ function save(next,restore=false){
 }
 function node(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;}
 const form=$('entry');
+const editError=$('edit-error');
+form.oninput=form.onreset=()=>{editError.textContent='';};
 const identity=s=>s.trim().toLowerCase();
 const find=(name,family)=>data.entries.findIndex(e=>identity(e.name)===identity(name)&&identity(e.family)===identity(family));
 function setLock(){
@@ -47,15 +49,21 @@ function setLock(){
 }
 function loadEntry(e){
   if(locked()){setLock();return;}
+  editError.textContent='';
   form.elements.name.value=e.name;form.elements.family.value=e.family;
-  e.picks.forEach((p,i)=>{form.elements['g'+i].value=p;form.elements['m'+i].value=e.margins[i]??'';});
+  e.picks.forEach((p,i)=>{form.elements['g'+i].value=p;form.elements['m'+i].value=e.margins[i]%10===0?(e.margins[i]??''):'';});
   status('Previous picks loaded. Make changes and save before the deadline.');
   form.scrollIntoView({block:'start'});
 }
 $('load').onclick=()=>{
   if(locked()){setLock();return;}
+  if(unreadable){editError.textContent='Unable to read saved picks on this device.';return;}
   const i=find(form.elements.name.value,form.elements.family.value);
-  if(i<0){status('No matching entry is stored on this device.');return;}
+  if(i<0){
+    status('');
+    editError.textContent='You have not saved your picks';
+    return;
+  }
   loadEntry(data.entries[i]);
 };
 games.forEach((g,i)=>{
@@ -66,7 +74,7 @@ games.forEach((g,i)=>{
     l.append(r,document.createTextNode(' '+t));f.append(l);
   });
   const ml=node('label','Predicted point margin'),ms=node('select');ms.name='m'+i;ms.required=true;ms.add(new Option('Select margin',''));
-  for(let n=-40;n<=40;n++)if(n!==0)ms.add(new Option(`${n>0?'+':''}${n} — ${signedWinner(n,i)} by ${Math.abs(n)}`,String(n)));
+  for(let n=-40;n<=40;n+=10)if(n!==0)ms.add(new Option(`${n>0?'+':''}${n} — ${signedWinner(n,i)} by ${Math.abs(n)}`,String(n)));
   ms.onchange=()=>{if(ms.value)form.elements['g'+i].value=signedWinner(Number(ms.value),i);};
   ml.append(ms);f.append(ml);$('games').append(f);
   const panel=node('fieldset');panel.append(node('legend',g.join(' vs ')));
@@ -81,11 +89,12 @@ games.forEach((g,i)=>{
   l.append(s);al.append(a);panel.append(l,al);$('results').append(panel);
 });
 form.onsubmit=e=>{
+  editError.textContent='';
   e.preventDefault();if(locked()){setLock();status('The entry deadline has passed.');return;}
   const values=new FormData(form),name=values.get('name').trim(),family=values.get('family').trim();
   const picks=games.map((_,i)=>values.get('g'+i)),margins=games.map((_,i)=>Number(values.get('m'+i)));
   if(!name||!family){status('Enter your name and family.');return;}
-  if(!picks.every((p,i)=>games[i].includes(p)&&predictedValid(margins[i],i,p))){status('Select a winner and matching point margin for every game.');return;}
+  if(!picks.every((p,i)=>games[i].includes(p)&&margins[i]%10===0&&predictedValid(margins[i],i,p))){status('Select a winner and matching point margin for every game.');return;}
   const next=structuredClone(data),index=find(name,family),existing=next.entries[index],now=new Date().toISOString();
   const entry={...existing,name,family,picks,margins,paid:existing?.paid??false,at:existing?.at??now,updatedAt:now};
   if(index>=0)next.entries[index]=entry;else next.entries.push(entry);

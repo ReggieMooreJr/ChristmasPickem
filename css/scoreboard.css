@@ -1,0 +1,11 @@
+.subpage .pool-link{display:inline-block;margin:0 0 24px;background:#145536;color:white;border-radius:8px;padding:12px 18px;font-weight:bold;text-decoration:none}
+.pool-link:hover{text-decoration:underline}
+#nba-board{box-sizing:border-box;width:min(100%,440px);aspect-ratio:8/10;background:#112d25;color:#fffaf0;display:flex;flex-direction:column;gap:12px;padding:clamp(12px,2vw,22px);border-radius:16px;margin:6px 0 28px;border-top:5px solid #ccaa63}
+#nba-board header,#nba-games div{display:flex;align-items:center;justify-content:space-between}
+#nba-board h2{margin:0;color:inherit;font-size:clamp(22px,2.3vw,32px)}
+#nba-board button{font:600 14px Arial;padding:9px}
+#nba-games{flex:1 1 0;min-height:0;overflow:auto;list-style:none;margin:0;padding:0 5px 0 0}
+#nba-games li{background:#224537;padding:10px 14px;border-radius:8px;margin-bottom:8px;font:600 17px/1.45 Arial}
+#nba-games strong{font-variant-numeric:tabular-nums}
+#nba-games small,#nba-board a{color:#ffda91}
+#nba-info,#nba-board a{font-size:15px}

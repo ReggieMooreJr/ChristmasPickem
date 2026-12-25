@@ -36,7 +36,6 @@ PAGES = [
     "index.html",
     "santa.html",
     "deals.html",
-    "secret-santa.html",
     "pickem.html",
     "calendar.html",
 ]
@@ -300,7 +299,7 @@ def test_mobile_homepage(page: Page):
 
     expect(
         page.locator(".cards .card")
-    ).to_have_count(5)
+    ).to_have_count(4)
 
     assert page.evaluate(
         """() => document.documentElement.scrollWidth
@@ -315,6 +314,7 @@ def test_pickem_csv_export(page: Page):
 
     submit_picks(page, ORIGINAL_PICKS)
 
+    page.get_by_text("Export or restore picks", exact=True).click()
     with page.expect_download() as download:
         page.get_by_role(
             "button",

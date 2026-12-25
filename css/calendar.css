@@ -1,0 +1,173 @@
+.calcols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+  gap: 4vw;
+}
+.calhead,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.tools a {
+  text-decoration: none;
+}
+.calhead h2 {
+  margin: 0;
+  font-size: clamp(21px, 3vw, 42px);
+}
+.calhead button {
+  font: bold 28px/1 Georgia;
+  padding: 8px 16px;
+}
+#grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: #ded9c9;
+  gap: 1px;
+  border: 1px solid #ded9c9;
+}
+.dow {
+  text-align: center;
+  padding: 9px 0;
+  color: #fff;
+  background: #183e31;
+  font-size: 0.85em;
+}
+#grid .day {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-height: 86px;
+  background: #fffdf8;
+  color: #183e31;
+  text-align: left;
+  padding: 7px;
+  border: 0;
+  border-radius: 0;
+}
+#grid .empty {
+  background: #f0ecdf;
+}
+#grid .today {
+  box-shadow: inset 0 0 0 2px #a32a35;
+  color: #a32a35;
+}
+#grid button:hover,
+#grid [aria-pressed="true"] {
+  background: #dce9da;
+}
+.chip {
+  display: block;
+  font-size: 13px;
+  line-height: 1.3;
+  background: #dce9da;
+  padding: 4px;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.bd {
+  background: #ffe5bd;
+}
+#up {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 20px;
+  max-height: 440px;
+  overflow: auto;
+}
+#up li {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid #d7cfbb;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.when {
+  min-width: 68px;
+  color: #952838;
+  text-align: center;
+}
+.when span,
+.who {
+  display: block;
+  font-size: 0.85em;
+  color: #586353;
+}
+.what {
+  font-weight: bold;
+}
+.soon,
+.event-box {
+  padding: clamp(16px, 3vw, 42px);
+  border-radius: 12px;
+  background: #fffaf0;
+  border-top: 4px solid #be914c;
+}
+.event-box {
+  margin-top: 36px;
+  background: #153b30;
+  color: white;
+}
+.narrow {
+  max-width: 740px;
+  margin: auto;
+}
+#addf {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  scroll-margin: 120px;
+}
+.field {
+  min-width: 0;
+}
+.field label {
+  margin: 0;
+}
+#addf button {
+  background: #f3d294;
+  color: #17392c;
+}
+#selected,
+.msg {
+  overflow-wrap: anywhere;
+}
+footer {
+  text-align: center;
+  padding: 24px;
+}
+@media (max-width: 880px) {
+  .calcols {
+    grid-template-columns: 100%;
+  }
+}
+@media (max-width: 600px) {
+  #grid .day {
+    min-height: 48px;
+    padding: 4px;
+    text-align: center;
+  }
+  .chip {
+    height: 7px;
+    width: 7px;
+    padding: 0;
+    background: #942537;
+    color: transparent;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: auto;
+  }
+  .chip ~ .chip {
+    display: none;
+  }
+  #addf {
+    grid-template-columns: 100%;
+  }
+  .dow {
+    font-size: 12px;
+  }
+}

@@ -9,7 +9,7 @@ Repository: ChristmasPickem
 
 1. Product overview
 
-The site brings family holiday activities, photos, basketball predictions and event information into one accessible experience. Its reconstructed edition includes six HTML pages, a Pick’em contest, holiday letters, deals, calendar, Secret Santa and elf hunt functionality. Some features may share pages.
+The site brings family holiday activities, photos, basketball predictions and event information into one accessible experience. Its reconstructed edition includes six HTML pages, a Pick’em contest, holiday letters, deals, and a shared family calendar. Some features may share pages.
 
 The initial MVP prioritizes rapid delivery, low hosting costs and ease of use. The engineering roadmap moves the product toward repeatable releases, automated validation and transferable ownership.
 
@@ -45,7 +45,7 @@ flowchart LR
 |-----------|------------------|-----------------------------------------------------------|---------------------------------|
 |DEV        |`dev`             |[DEV](https://moore-ross-family-christmas-dev.surge.sh/)   |Integration and automated testing|
 |UAT        |`uat`             |[UAT](https://moore-ross-family-christmas-uat.surge.sh/)   |Stable approved baseline (N-1 or N) |
-|PROD       |`main`            |[Production](https://moore-ross-family-christmas.surge.sh/)|Approved family releases         |
+|PROD       |`main`            |[Production](https://moore-ross-family-christmas-prod.surge.sh/)|Approved family releases         |
 
 DEV and UAT domains are proposed and not confirmed live. The production URL is the historical site address; current availability and ownership are unverified.
 
@@ -184,7 +184,7 @@ Entries, payment flags and results are stored in browser localStorage in the rec
 
 Payment flags are manual, not payment processing. The organizer must verify paid entries, official matchups and final scores before settlement. Ties split the collected pot according to the stated contest rules. Verify applicable rules before running a paid contest. No original live-site data was migrated.
 
-Secret Santa, letters and other forms are local-only in the reconstruction; no email delivery or private messaging is verified. Do not publish private family photos, participant details or backups without consent. Public static hosting is not access control.
+Calendar submissions are public. Letters and deals are local to each browser; no email delivery or private messaging is verified. Do not publish private family photos, participant details or backups without consent. Public static hosting is not access control.
 
 10. MVP to steady-state transformation
 

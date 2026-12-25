@@ -22,10 +22,16 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Run regression tests with Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -61,7 +67,7 @@ jobs:
 
       - name: Publish production test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-test-results
           path: |
@@ -73,6 +79,7 @@ jobs:
           mkdir -p dist
           rsync -av --prune-empty-dirs \
             --include='*/' \
+            --include='/source_code/source.pdf' \
             --include='*.html' \
             --include='*.css' \
             --include='*.js' \
@@ -91,14 +98,14 @@ jobs:
             --exclude='*' ./ dist/
 
       - name: Upload production website
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-website
           path: dist/
 
       - name: Upload GitHub Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist/
 
@@ -130,7 +137,7 @@ jobs:
     steps:
       - name: Deploy production website
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: GitHub Pages smoke test
         run: |
@@ -144,24 +151,24 @@ jobs:
 
     environment:
       name: surge-production
-      url: https://moore-ross-family-christmas.surge.sh/
+      url: https://moore-ross-family-christmas-prod.surge.sh/
 
     steps:
       - name: Download validated production website
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: production-website
           path: dist/
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
       - name: Deploy production to Surge
         run: |
           npx --yes surge ./dist \
-            moore-ross-family-christmas.surge.sh
+            moore-ross-family-christmas-prod.surge.sh
         env:
           SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
           SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
@@ -169,7 +176,7 @@ jobs:
       - name: Surge production smoke test
         run: |
           curl --fail --retry 5 \
-            https://moore-ross-family-christmas.surge.sh/
+            https://moore-ross-family-christmas-prod.surge.sh/
 
   release-summary:
     name: Production Release Summary
