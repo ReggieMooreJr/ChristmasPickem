@@ -9,8 +9,8 @@
   <meta name="description"
         content="Moore-Ross Family Christmas celebrations, memories, games and holiday activities.">
 
-  <link rel="stylesheet" href="./css/styles.css?v=4">
-  <script src="./js/family.js?v=5" defer></script>
+  <link rel="stylesheet" href="./css/styles.css?v=5">
+  <script src="./js/family.js?v=6" defer></script>
 </head>
 
 <body class="home-page">
@@ -25,7 +25,7 @@
     <a href="./index.html" aria-current="page">Home</a>
     <a href="./santa.html">Letters to Santa</a>
     <a href="./deals.html">Christmas Deals</a>
-    <a href="./secret-santa.html">Secret Santa</a>
+
     <a href="./pickem.html">NBA Pick’em</a>
     <a href="./calendar.html">Calendar</a>
   </nav>
@@ -66,6 +66,7 @@
       </div>
     </section>
 
+    <div id="thumbnails" role="group" aria-label="Choose a family photo"></div>
     <p id="photo-status" role="status" aria-live="polite">
       Loading family photos...
     </p>
@@ -81,7 +82,7 @@
 
       <p>
         Explore our Christmas activities,
-        make your NBA predictions, exchange gifts
+        make your NBA predictions, plan a gathering
         and create unforgettable memories.
       </p>
     </section>
@@ -119,20 +120,7 @@
         </div>
       </a>
 
-      <a class="card" href="./secret-santa.html">
-        <div class="card-image" id="secret-image" aria-hidden="true">
-          🎄
-        </div>
 
-        <div class="card-body">
-          <h3>Secret Santa</h3>
-          <p>
-            Join our family gift exchange
-            and discover your Secret Santa assignment.
-          </p>
-          <span class="open">Secret Santa →</span>
-        </div>
-      </a>
 
       <a class="card" href="./pickem.html">
         <div class="card-image" id="nba-image" aria-hidden="true">

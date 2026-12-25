@@ -93,7 +93,7 @@ class PickemRelease(unittest.TestCase):
 
     def test_subpage_theme_and_functionality(self):
         base=URL.rsplit("/",1)[0]
-        for filename,key,values in [("santa.html","letters",{"Name":"Synthetic child","Letter":"Synthetic wish"}),("deals.html","deals",{"Item":"Synthetic deal","Link":"https://example.com/"}),("calendar.html","events",{"Event":"Synthetic event","Date":"2026-12-25"})]:
+        for filename,key,values in [("santa.html","letters",{"Name":"Synthetic child","Letter":"Synthetic wish"}),("deals.html","deals",{"Item":"Synthetic deal","Link":"https://example.com/"})]:
             self.page.goto(base+"/"+filename)
             self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(245, 241, 229)")
             for field,value in values.items():
@@ -102,14 +102,26 @@ class PickemRelease(unittest.TestCase):
             self.assertIn("Saved",self.page.locator(".form-status").inner_text())
             self.page.reload()
             self.assertIn(next(iter(values.values())),self.page.locator(f'[data-list="{key}"]').inner_text())
-        self.page.goto(base+"/secret-santa.html")
-        self.page.locator("#names").fill("Alice\nBob\nCharlie")
-        self.page.locator("#draw").click()
-        lines=self.page.locator("#assignments").inner_text().splitlines()
-        self.assertEqual(len(lines),3)
-        for line in lines:
-            giver,recipient=line.split(" → ")
-            self.assertNotEqual(giver,recipient)
+        self.assertEqual(self.page.locator('a[href*="secret-santa"]').count(),0)
+
+    def test_shared_calendar(self):
+        events=[]
+        def handle(route):
+            if route.request.method=="POST":
+                events.append(route.request.post_data_json)
+            route.fulfill(json=events,headers={"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"*","Access-Control-Allow-Methods":"GET,POST,OPTIONS"})
+        p=self.page
+        p.route("**/rest/v1/events*",handle)
+        p.goto(URL.rsplit("/",1)[0]+"/calendar.html")
+        p.locator("#next").click()
+        p.locator("#grid button").first.click()
+        self.assertTrue(p.locator("#cd").input_value())
+        p.locator("#ct").fill("Synthetic dinner")
+        p.locator("#cw").fill("Test")
+        p.locator("#addf button").click()
+        p.locator("#up").get_by_text("Synthetic dinner").wait_for()
+        p.reload()
+        p.locator("#up").get_by_text("Synthetic dinner").wait_for()
 
     def test_legacy_data_is_preserved(self):
         d={"entries":[{"name":"Legacy","family":"Test Family","paid":True,"at":"2026-12-24T12:00:00Z","picks":FIRST}],"winners":["Spurs","","","",""]}
