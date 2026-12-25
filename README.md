@@ -45,7 +45,7 @@ flowchart LR
 |-----------|------------------|-----------------------------------------------------------|---------------------------------|
 |DEV        |`dev`             |[DEV](https://moore-ross-family-christmas-dev.surge.sh/)   |Integration and automated testing|
 |UAT        |`uat`             |[UAT](https://moore-ross-family-christmas-uat.surge.sh/)   |Stable approved baseline (N-1 or N) |
-|PROD       |`main`            |[Production](https://moore-ross-family-christmas.surge.sh/)|Approved family releases         |
+|PROD       |`main`            |[Production](https://moore-ross-family-christmas-prod.surge.sh/)|Approved family releases         |
 
 DEV and UAT domains are proposed and not confirmed live. The production URL is the historical site address; current availability and ownership are unverified.
 

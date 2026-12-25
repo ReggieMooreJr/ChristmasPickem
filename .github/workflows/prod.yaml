@@ -144,7 +144,7 @@ jobs:
 
     environment:
       name: surge-production
-      url: https://moore-ross-family-christmas.surge.sh/
+      url: https://moore-ross-family-christmas-prod.surge.sh/
 
     steps:
       - name: Download validated production website
@@ -161,7 +161,7 @@ jobs:
       - name: Deploy production to Surge
         run: |
           npx --yes surge ./dist \
-            moore-ross-family-christmas.surge.sh
+            moore-ross-family-christmas-prod.surge.sh
         env:
           SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
           SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
@@ -169,7 +169,7 @@ jobs:
       - name: Surge production smoke test
         run: |
           curl --fail --retry 5 \
-            https://moore-ross-family-christmas.surge.sh/
+            https://moore-ross-family-christmas-prod.surge.sh/
 
   release-summary:
     name: Production Release Summary

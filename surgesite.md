@@ -19,7 +19,7 @@ Confirm that the production domain appears under an account authorized to publis
 |----------------|------------------|----------------------------------------|
 |dev             |development       |moore-ross-family-christmas-dev.surge.sh|
 |Upgrades-Preview|uat               |moore-ross-family-christmas-uat.surge.sh|
-|main            |production        |moore-ross-family-christmas.surge.sh    |
+|main            |production        |moore-ross-family-christmas-prod.surge.sh    |
 
 DEV and UAT domains are proposed and not yet verified.
 
@@ -27,7 +27,7 @@ DEV and UAT domains are proposed and not yet verified.
 
 After confirming access, run:
 
-surge tokens add --domain moore-ross-family-christmas.surge.sh --domain moore-ross-family-christmas-dev.surge.sh --domain moore-ross-family-christmas-uat.surge.sh -m "ChristmasPickem GitHub Actions"
+surge tokens add --domain moore-ross-family-christmas-prod.surge.sh --domain moore-ross-family-christmas-dev.surge.sh --domain moore-ross-family-christmas-uat.surge.sh -m "ChristmasPickem GitHub Actions"
 
 If the command rejects an unclaimed domain, establish authorized access to that domain first. Copy the generated token directly into GitHub Secrets. Never paste it into chat, source code, screenshots, or this document.
 
