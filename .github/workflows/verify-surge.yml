@@ -1,0 +1,82 @@
+
+name: Verify Surge Authentication
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-surge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    env:
+      SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+      SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+      EXPECTED_EMAIL: mikodad1107@gmail.com
+
+    steps:
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install Surge CLI
+        run: npm install --global surge
+
+      - name: Validate Secret Variables
+        run: |
+          if [ -z "$SURGE_LOGIN" ]; then
+            echo "::error::SURGE_LOGIN is missing"
+            exit 1
+          fi
+
+          if [ -z "$SURGE_TOKEN" ]; then
+            echo "::error::SURGE_TOKEN is missing"
+            exit 1
+          fi
+
+          if [ "$SURGE_LOGIN" != "$EXPECTED_EMAIL" ]; then
+            echo "::error::Surge email does not match"
+            exit 1
+          fi
+
+          echo "PASS: Surge secret email is correct"
+
+      - name: Verify Surge Authentication
+        run: |
+          if ! ACCOUNT=$(surge whoami 2>&1); then
+            echo "::error::Surge authentication failed"
+            exit 1
+          fi
+
+          if ! printf '%s\n' "$ACCOUNT" | grep -Fiq "$EXPECTED_EMAIL"; then
+            echo "::error::Authenticated account could not be verified"
+            exit 1
+          fi
+
+          echo "PASS: Surge account identity verified"
+
+      - name: Verify Project Access
+        run: |
+          if ! PROJECTS=$(surge list 2>&1); then
+            echo "::error::Unable to retrieve Surge projects"
+            exit 1
+          fi
+
+          if printf '%s\n' "$PROJECTS" | grep -Fq "moore-ross-family-christmas.surge.sh"; then
+            echo "PASS: Christmas website found"
+          else
+            echo "::error::Christmas website not found under this account"
+            exit 1
+          fi
+
+      - name: Verification Summary
+        run: |
+          echo "## Surge Verification" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Email verification: PASSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Authentication: PASSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Website listing: PASSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Deployment: Not performed" >> "$GITHUB_STEP_SUMMARY"
