@@ -1,0 +1,189 @@
+
+name: PROD - GitHub Pages and Surge
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: christmas-production-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  quality-gate:
+    name: Production Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-playwright pytest-html
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          python -m playwright install --with-deps chromium
+
+      - name: Validate required website files
+        run: |
+          test -f index.html
+          test -d Images
+          test -d tests
+
+      - name: Start local website
+        run: |
+          python -m http.server 8000 > /tmp/site.log 2>&1 &
+          curl --retry 10 --retry-connrefused \
+            --retry-delay 1 --fail http://localhost:8000/
+
+      - name: Execute production regression
+        run: |
+          pytest tests/ -v \
+            --junitxml=prod-results.xml \
+            --html=prod-test-report.html \
+            --self-contained-html
+        env:
+          BASE_URL: http://localhost:8000
+
+      - name: Publish production test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-test-results
+          path: |
+            prod-results.xml
+            prod-test-report.html
+
+      - name: Build production website
+        run: |
+          mkdir -p dist
+          rsync -av --prune-empty-dirs \
+            --include='*/' \
+            --include='*.html' \
+            --include='*.css' \
+            --include='*.js' \
+            --include='*.png' \
+            --include='*.jpg' \
+            --include='*.jpeg' \
+            --include='*.webp' \
+            --include='*.svg' \
+            --include='*.gif' \
+            --include='*.ico' \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='tests/' \
+            --exclude='dist/' \
+            --exclude='*-test-report.html' \
+            --exclude='*' ./ dist/
+
+      - name: Upload production website
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-website
+          path: dist/
+
+      - name: Upload GitHub Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/
+
+  release-approval:
+    name: Production Release Approval
+    needs: quality-gate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Authorize production release
+        run: echo "Production release authorized"
+
+  deploy-github-pages:
+    name: Deploy GitHub Pages
+    needs: release-approval
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy production website
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: GitHub Pages smoke test
+        run: |
+          curl --fail --retry 5 \
+            "${{ steps.deployment.outputs.page_url }}"
+
+  deploy-surge:
+    name: Deploy Surge Production
+    needs: release-approval
+    runs-on: ubuntu-latest
+
+    environment:
+      name: surge-production
+      url: https://moore-ross-family-christmas.surge.sh/
+
+    steps:
+      - name: Download validated production website
+        uses: actions/download-artifact@v4
+        with:
+          name: production-website
+          path: dist/
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Deploy production to Surge
+        run: |
+          npx --yes surge ./dist \
+            moore-ross-family-christmas.surge.sh
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+
+      - name: Surge production smoke test
+        run: |
+          curl --fail --retry 5 \
+            https://moore-ross-family-christmas.surge.sh/
+
+  release-summary:
+    name: Production Release Summary
+    needs:
+      - deploy-github-pages
+      - deploy-surge
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Publish deployment summary
+        run: |
+          echo "## Production Release Successful" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Automated regression: PASSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- GitHub Pages: DEPLOYED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Surge: DEPLOYED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Smoke tests: PASSED" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Commit: $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
