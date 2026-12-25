@@ -36,6 +36,8 @@ function save(next,restore=false){
 }
 function node(tag,txt){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;}
 const form=$('entry');
+const editError=$('edit-error');
+form.oninput=form.onreset=()=>{editError.textContent='';};
 const identity=s=>s.trim().toLowerCase();
 const find=(name,family)=>data.entries.findIndex(e=>identity(e.name)===identity(name)&&identity(e.family)===identity(family));
 function setLock(){
@@ -47,6 +49,7 @@ function setLock(){
 }
 function loadEntry(e){
   if(locked()){setLock();return;}
+  editError.textContent='';
   form.elements.name.value=e.name;form.elements.family.value=e.family;
   e.picks.forEach((p,i)=>{form.elements['g'+i].value=p;form.elements['m'+i].value=e.margins[i]%10===0?(e.margins[i]??''):'';});
   status('Previous picks loaded. Make changes and save before the deadline.');
@@ -54,8 +57,13 @@ function loadEntry(e){
 }
 $('load').onclick=()=>{
   if(locked()){setLock();return;}
+  if(unreadable){editError.textContent='Unable to read saved picks on this device.';return;}
   const i=find(form.elements.name.value,form.elements.family.value);
-  if(i<0){status('No matching entry is stored on this device.');return;}
+  if(i<0){
+    status('');
+    editError.textContent=missingPicksMessage(form.elements.name.value,form.elements.family.value);
+    return;
+  }
   loadEntry(data.entries[i]);
 };
 games.forEach((g,i)=>{
@@ -81,6 +89,7 @@ games.forEach((g,i)=>{
   l.append(s);al.append(a);panel.append(l,al);$('results').append(panel);
 });
 form.onsubmit=e=>{
+  editError.textContent='';
   e.preventDefault();if(locked()){setLock();status('The entry deadline has passed.');return;}
   const values=new FormData(form),name=values.get('name').trim(),family=values.get('family').trim();
   const picks=games.map((_,i)=>values.get('g'+i)),margins=games.map((_,i)=>Number(values.get('m'+i)));

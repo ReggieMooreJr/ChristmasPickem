@@ -38,6 +38,14 @@ class PickemRelease(unittest.TestCase):
         self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(245, 241, 229)")
         self.assertEqual(self.page.locator(".page-hero").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(20, 40, 30)")
 
+    def test_edit_without_saved_picks(self):
+        p=self.page
+        p.locator("#load").click()
+        self.assertEqual(p.locator("#edit-error").inner_text(),"You have not saved your picks")
+        p.locator('[name=name]').fill("Another player")
+        self.assertEqual(p.locator("#edit-error").inner_text(),"")
+        self.assertIsNone(self.state())
+
     def test_edit_preservation_and_reload(self):
         self.submit("Synthetic A",-10); self.submit("Synthetic B",20)
         p=self.page
@@ -174,7 +182,16 @@ def test_final_submit(page):
     assert page.locator('#confirmed tr').count()==0
     page.locator('#final-submit').click()
     page.locator('#confirmed').get_by_text('Jane').wait_for()
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.locator('#confirmed').get_by_text('Jane').wait_for()
+    page.locator('[name=name]').fill('Jane')
+    page.locator('[name=family]').fill('Moore')
+    page.locator('#load').click()
+    assert 'submitted' in page.locator('#edit-error').inner_text()
     rows.clear()
     page.reload()
     page.get_by_text('0 confirmed',exact=False).wait_for()
+    page.locator('#load').click()
+    assert page.locator('#edit-error').inner_text()=='You have not saved your picks'
     assert page.locator('#confirmed tr').count()==0

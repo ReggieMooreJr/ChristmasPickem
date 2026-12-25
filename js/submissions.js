@@ -1,6 +1,16 @@
 'use strict';
 const sheetEndpoint = '';
 let confirmed = [];
+let sheetLoaded = false;
+function missingPicksMessage(name,family){
+  if(!sheetEndpoint)return 'You have not saved your picks';
+  if(!sheetLoaded)return 'Unable to verify submitted picks. Refresh standings and try again.';
+  if(!name.trim()||!family.trim()){
+    return confirmed.length?'Enter your name and family to check your picks.':'You have not saved your picks';
+  }
+  const match=confirmed.some(e=>identity(e.name)===identity(name)&&identity(e.family)===identity(family));
+  return match?'Picks were submitted. Use the original browser to update them or contact the organizer.':'You have not saved your picks';
+}
 let sending = false;
 let version = 0;
 const message = text => $('sheet-status').textContent=text;
@@ -26,12 +36,12 @@ async function refreshConfirmed(){
     if(request!==version)return;
     if(!response.ok||!Array.isArray(entries)||!entries.every(e=>e.id&&typeof e.name==='string'&&typeof e.family==='string'&&
        (!e.picks||(array5(e.picks)&&array5(e.margins)&&e.picks.every((p,i)=>predictedValid(e.margins[i],i,p))))))throw Error();
-    confirmed=entries;
+    sheetLoaded=true;confirmed=entries;
     paintConfirmed();
     message(confirmed.length+' confirmed • $'+confirmed.filter(e=>e.paid).length*5+' collected');
   }catch{
     if(request!==version)return;
-    confirmed=[];paintConfirmed();message('Could not load confirmed picks. Refresh to retry.');
+    sheetLoaded=false;confirmed=[];paintConfirmed();message('Could not load confirmed picks. Refresh to retry.');
   }
 }
 async function submitFinal(entry){
