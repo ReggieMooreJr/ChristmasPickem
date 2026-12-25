@@ -22,10 +22,16 @@ jobs:
 
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+
+      - name: Run regression tests with Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -61,7 +67,7 @@ jobs:
 
       - name: Publish production test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-test-results
           path: |
@@ -91,14 +97,14 @@ jobs:
             --exclude='*' ./ dist/
 
       - name: Upload production website
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-website
           path: dist/
 
       - name: Upload GitHub Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist/
 
@@ -130,7 +136,7 @@ jobs:
     steps:
       - name: Deploy production website
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 
       - name: GitHub Pages smoke test
         run: |
@@ -148,13 +154,13 @@ jobs:
 
     steps:
       - name: Download validated production website
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: production-website
           path: dist/
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "24"
 
