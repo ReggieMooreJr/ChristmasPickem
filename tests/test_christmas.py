@@ -315,6 +315,7 @@ def test_pickem_csv_export(page: Page):
 
     submit_picks(page, ORIGINAL_PICKS)
 
+    page.get_by_text("Export or restore picks", exact=True).click()
     with page.expect_download() as download:
         page.get_by_role(
             "button",

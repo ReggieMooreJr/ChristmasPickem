@@ -63,6 +63,7 @@ class PickemRelease(unittest.TestCase):
         for name,m in [("A",-9),("B",-12),("C",-12),("D",8),("E",-40)]:
             self.submit(name,m)
         p=self.page
+        p.get_by_text("Record game results", exact=True).click()
         p.locator("#winner0").select_option("Spurs")
         p.locator("#actual0").fill("10")
         p.locator("#actual0").press("Tab")
