@@ -3,7 +3,8 @@ import os
 from pathlib import Path
 import subprocess
 import unittest
-from playwright.sync_api import sync_playwright
+import pytest
+from datetime import datetime
 
 URL = os.getenv("BASE_URL", "http://localhost:8000").rstrip("/") + "/pickem.html"
 KEY = "mooreRossChristmas2026"
@@ -11,27 +12,11 @@ FIRST = ["Spurs","Heat","76ers","Thunder","Nuggets"]
 SECOND = ["Knicks","Celtics","Lakers","Timberwolves","Warriors"]
 
 class PickemRelease(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        cls.p = sync_playwright().start()
-        opts = {"headless": True, "args":["--no-sandbox"]}
-        if os.getenv("CHROMIUM_EXECUTABLE"):
-            opts["executable_path"] = os.environ["CHROMIUM_EXECUTABLE"]
-        cls.browser = cls.p.chromium.launch(**opts)
-
-    @classmethod
-    def tearDownClass(cls):
-        cls.browser.close()
-        cls.p.stop()
-
-    def setUp(self):
-        self.context=self.browser.new_context()
-        self.page=self.context.new_page()
-        self.page.clock.install(time=__import__("datetime").datetime.fromisoformat("2026-12-25T16:59:00+00:00"))
+    @pytest.fixture(autouse=True)
+    def browser_page(self, page):
+        self.page = page
+        self.page.clock.install(time=datetime.fromisoformat("2026-12-25T16:59:00+00:00"))
         self.page.goto(URL)
-
-    def tearDown(self):
-        self.context.close()
 
     def state(self):
         return self.page.evaluate("(key)=>JSON.parse(localStorage.getItem(key))",KEY)
@@ -142,5 +127,4 @@ class PickemDeterministicRegression(unittest.TestCase):
         script = Path(__file__).with_name("pickem_regression.cjs")
         subprocess.run(["node", "--test", str(script)], check=True)
 
-if __name__=="__main__":
-    unittest.main()
+
