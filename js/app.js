@@ -86,18 +86,19 @@ form.onsubmit=e=>{
   const picks=games.map((_,i)=>values.get('g'+i)),margins=games.map((_,i)=>Number(values.get('m'+i)));
   if(!name||!family){status('Enter your name and family.');return;}
   if(!picks.every((p,i)=>games[i].includes(p)&&predictedValid(margins[i],i,p))){status('Select a winner and matching point margin for every game.');return;}
+  if(e.submitter?.id==="final-submit")return submitFinal({name,family,picks,margins});
   const next=structuredClone(data),index=find(name,family),existing=next.entries[index],now=new Date().toISOString();
   const entry={...existing,name,family,picks,margins,paid:existing?.paid??false,at:existing?.at??now,updatedAt:now};
   if(index>=0)next.entries[index]=entry;else next.entries.push(entry);
-  if(save(next)){status(index>=0?'Updated picks saved successfully.':'New picks saved successfully.');form.reset();}
+  if(save(next)){status(index>=0?'Updated picks saved locally. Choose Final submit to enter.':'New picks saved locally. Choose Final submit to enter.');}
 };
-function scores(){
-  const totals=data.entries.map(()=>({wins:0,bonus:0,total:0}));
+function scores(entries=data.entries){
+  const totals=entries.map(()=>({wins:0,bonus:0,total:0}));
   games.forEach((_,i)=>{
     const winner=data.winners[i],actual=data.margins[i];if(!winner)return;
-    data.entries.forEach((e,j)=>{if(e.picks[i]===winner)totals[j].wins+=5;});
+    entries.forEach((e,j)=>{if(e.picks[i]===winner)totals[j].wins+=5;});
     if(actual===null)return;
-    const ranked=data.entries.map((e,j)=>({j,margin:e.margins[i]})).filter(r=>r.margin!==null)
+    const ranked=entries.map((e,j)=>({j,margin:e.margins[i]})).filter(r=>r.margin!==null)
       .map(r=>({...r,error:Math.abs(r.margin-actual)})).sort((a,b)=>a.error-b.error);
     ranked.forEach((r,k)=>{const rank=ranked.findIndex(x=>x.error===r.error)+1;totals[r.j].bonus+=rank===1?2:rank<=3?1:0;});
   });
@@ -105,6 +106,7 @@ function scores(){
 }
 function render(){
   games.forEach((_,i)=>{$('winner'+i).value=data.winners[i];$('actual'+i).value=data.margins[i]===null?'':Math.abs(data.margins[i]);});
+  if(typeof paintConfirmed==='function')paintConfirmed();
   $('pot').textContent=`${data.entries.length} entries • $${data.entries.filter(e=>e.paid).length*5} collected • ${data.winners.filter(Boolean).length}/5 games final`;
   const body=$('entries'),totals=scores();body.replaceChildren();
   data.entries.map((e,i)=>({e,i,s:totals[i]})).sort((a,b)=>b.s.total-a.s.total||a.e.name.localeCompare(b.e.name)).forEach(({e,i,s})=>{

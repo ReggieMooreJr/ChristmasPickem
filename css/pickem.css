@@ -27,3 +27,6 @@
   border-left:4px solid #174533;
 }
 .subpage.pickem-page #games fieldset:nth-child(even){border-left-color:#922f37}
+.subpage.pickem-page #save-picks{background:white;color:#143a2c}
+#drafts{margin-top:20px}
+#final-submit{margin-top:8px}

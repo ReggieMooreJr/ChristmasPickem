@@ -41,6 +41,7 @@ class PickemRelease(unittest.TestCase):
     def test_edit_preservation_and_reload(self):
         self.submit("Synthetic A",-9); self.submit("Synthetic B",12)
         p=self.page
+        p.locator("#drafts > summary").click()
         p.get_by_role("checkbox",name="Paid: Synthetic A").check()
         original=self.state()
         p.locator('input[name=name]').fill("synthetic a")
@@ -63,6 +64,7 @@ class PickemRelease(unittest.TestCase):
         for name,m in [("A",-9),("B",-12),("C",-12),("D",8),("E",-40)]:
             self.submit(name,m)
         p=self.page
+        p.locator("#drafts > summary").click()
         p.get_by_text("Record game results", exact=True).click()
         p.locator("#winner0").select_option("Spurs")
         p.locator("#actual0").fill("10")
@@ -127,6 +129,8 @@ class PickemRelease(unittest.TestCase):
         d={"entries":[{"name":"Legacy","family":"Test Family","paid":True,"at":"2026-12-24T12:00:00Z","picks":FIRST}],"winners":["Spurs","","","",""]}
         self.page.evaluate("([key,d])=>localStorage.setItem(key,JSON.stringify(d))",[KEY,d])
         self.page.reload()
+        self.assertEqual(self.page.locator("#confirmed tr").count(),0)
+        self.page.locator("#drafts > summary").click()
         self.assertEqual(self.page.get_by_role("row").filter(has_text="Legacy").locator("td").nth(5).inner_text(),"5")
         self.assertEqual(self.state(),d)
         self.page.locator('input[name=name]').fill("Legacy")
@@ -138,6 +142,39 @@ class PickemRelease(unittest.TestCase):
 class PickemDeterministicRegression(unittest.TestCase):
     def test_node_regression(self):
         script = Path(__file__).with_name("pickem_regression.cjs")
-        subprocess.run(["node", "--test", str(script)], check=True)
+        subprocess.run(["node", "--test", str(script),str(script.with_name("sheets.cjs"))], check=True)
 
 
+
+def test_final_submit(page):
+    page.clock.install(time=datetime.fromisoformat("2026-12-25T16:50:00+00:00"))
+    script=(Path(__file__).parents[1]/'js/submissions.js').read_text()
+    page.route('**/js/submissions.js*',lambda r:r.fulfill(content_type='application/javascript',body="const sheetEndpoint='/test-sheet';"+script.split(';',2)[2]))
+    rows=[]
+    def handle(route):
+        if route.request.method=='GET':
+            return route.fulfill(json={'entries':rows})
+        body=route.request.post_data_json
+        assert len(body['picks'])==len(body['margins'])==5
+        if not rows and not getattr(handle,'retry',False):
+            handle.retry=True
+            return route.fulfill(json={'error':'Not saved'})
+        rows[:]=[dict(name=body['name'],family=body['family'],paid=False,id='verified')]
+        route.fulfill(json={'id':'verified'})
+    page.route('**/test-sheet*',handle)
+    page.goto(URL)
+    page.locator('[name=name]').fill('Jane')
+    page.locator('[name=family]').fill('Moore')
+    for i in range(5):
+        page.locator(f'select[name=m{i}]').select_option('-5')
+    page.locator('#save-picks').click()
+    assert page.locator('#confirmed tr').count()==0
+    page.locator('#final-submit').click()
+    page.get_by_text('Not saved',exact=True).wait_for()
+    assert page.locator('#confirmed tr').count()==0
+    page.locator('#final-submit').click()
+    page.locator('#confirmed').get_by_text('Jane').wait_for()
+    rows.clear()
+    page.reload()
+    page.get_by_text('0 confirmed',exact=False).wait_for()
+    assert page.locator('#confirmed tr').count()==0
