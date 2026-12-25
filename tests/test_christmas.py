@@ -1,5 +1,6 @@
 
 import os
+from datetime import datetime
 import pytest
 
 from playwright.sync_api import Page, expect
@@ -41,7 +42,7 @@ PAGES = [
 ]
 
 
-@pytest.mark.parametrize("filename", PAGES)
+@pytest.mark.parametrize("filename", PAGES + ["rules.html"])
 def test_page_available(page: Page, filename):
 
     response = page.goto(
@@ -186,6 +187,8 @@ def submit_picks(page: Page, picks):
         page.locator(
             f'input[name="g{index}"][value="{team}"]'
         ).check()
+        first_team = team in OPPOSITE_PICKS if index in (0, 2) else team in ORIGINAL_PICKS
+        page.locator(f'select[name="m{index}"]').select_option("-10" if first_team else "10")
 
     page.get_by_role(
         "button",
@@ -223,10 +226,13 @@ def verify_picks(page: Page, expected):
 
     assert matching[0]["picks"] == expected
     assert matching[0]["paid"] is False
+    assert len(matching[0]["margins"]) == 5
+    assert all(abs(m) == 10 for m in matching[0]["margins"])
 
 
 def test_create_and_update_pickem(page: Page):
 
+    page.clock.install(time=datetime.fromisoformat("2026-12-25T16:50:00+00:00"))
     page.goto(f"{BASE_URL}/pickem.html")
 
     expect(
@@ -262,6 +268,7 @@ def test_create_and_update_pickem(page: Page):
 
 def test_pickem_required_fields(page: Page):
 
+    page.clock.install(time=datetime.fromisoformat("2026-12-25T16:50:00+00:00"))
     page.goto(f"{BASE_URL}/pickem.html")
 
     page.get_by_role(
@@ -303,6 +310,7 @@ def test_mobile_homepage(page: Page):
 
 def test_pickem_csv_export(page: Page):
 
+    page.clock.install(time=datetime.fromisoformat("2026-12-25T16:50:00+00:00"))
     page.goto(f"{BASE_URL}/pickem.html")
 
     submit_picks(page, ORIGINAL_PICKS)

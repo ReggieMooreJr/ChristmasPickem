@@ -1,0 +1,34 @@
+/* Shared Christmas palette from the homepage, scoped to Pick'em and rules. */
+body.pickem-page{margin:0;background:#071e17;color:#fff9ed;font:16px/1.55 Arial,sans-serif;min-height:100vh}
+.pickem-page *{box-sizing:border-box}
+.pickem-page main{max-width:960px;margin:auto;padding:16px}
+.pickem-page nav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:14px;background:#123c2c;color:#f5d77b;border-radius:12px;margin-bottom:16px}
+.pickem-page a{color:#f5d77b;font-weight:bold;text-underline-offset:3px}
+.pickem-page nav a{color:#fff9ed;text-decoration:none}
+.pickem-page nav a:hover,.pickem-page nav a:focus-visible{text-decoration:underline}
+.pickem-page header{background:linear-gradient(135deg,#650d19,#a71930);color:#fff9ed;border-bottom:4px solid #d4af37;text-align:center;padding:28px 16px;border-radius:12px}
+.pickem-page h1{font-family:Georgia,serif;margin:8px 0;font-size:clamp(28px,5vw,42px)}
+.pickem-page header p{margin:8px 0 14px;color:#f5d77b}
+.pickem-page .rules-link{display:inline-block;background:#123c2c;color:#fff9ed;padding:9px 15px;border:1px solid #d4af37;border-radius:8px;text-decoration:none}
+.pickem-page section{margin:16px 0;padding:20px;background:#123c2c;border:1px solid #d4af37;border-radius:12px}
+.pickem-page h2{margin-top:0;color:#f5d77b;font-family:Georgia,serif}
+.pickem-page label{display:block;margin:8px 0}
+.pickem-page input:not([type=radio]):not([type=checkbox]),.pickem-page select{display:block;width:100%;max-width:420px;padding:10px;border:1px solid #d4af37;border-radius:6px;font:inherit;background:#071e17;color:#fff9ed;color-scheme:dark}
+.pickem-page input[type=radio],.pickem-page input[type=checkbox]{accent-color:#d4af37}
+.pickem-page button{background:#a71930;color:#fff9ed;border:1px solid #d4af37;border-radius:7px;padding:10px 15px;margin:5px 5px 5px 0;font:inherit;font-weight:bold;cursor:pointer}
+.pickem-page button:hover:not(:disabled){background:#86192a}
+.pickem-page button:disabled{opacity:.5;cursor:not-allowed}
+.pickem-page fieldset{border:1px solid #d4af37;border-radius:8px;margin:12px 0;padding:12px;min-width:0;background:#102a20}
+.pickem-page legend{font-weight:bold;color:#f5d77b;padding:0 5px}
+.pickem-page .scroll{overflow-x:auto}
+.pickem-page table{border-collapse:collapse;width:100%}
+.pickem-page th,.pickem-page td{text-align:left;padding:9px;border-bottom:1px solid #53684e}
+.pickem-page th{color:#f5d77b}
+.pickem-page #status:not(:empty){font-weight:bold;color:#f5d77b}
+.pickem-page .actions{display:flex;flex-wrap:wrap}
+.pickem-page :focus-visible{outline:3px solid #f5d77b;outline-offset:3px}
+@media(max-width:480px){
+ .pickem-page main{padding:12px}
+ .pickem-page section{padding:14px}
+ .pickem-page nav{font-size:14px;gap:8px}
+}
