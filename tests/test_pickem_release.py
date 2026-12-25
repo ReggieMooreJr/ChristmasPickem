@@ -126,7 +126,7 @@ class PickemRelease(unittest.TestCase):
         self.assertTrue(p.locator("#cd").input_value())
         p.locator("#ct").fill("Synthetic dinner")
         p.locator("#cw").fill("Test")
-        p.locator("#addf button").click()
+        p.locator("#addf button[type=submit]").click()
         p.locator("#up").get_by_text("Synthetic dinner").wait_for()
         p.reload()
         p.locator("#up").get_by_text("Synthetic dinner").wait_for()
@@ -149,3 +149,17 @@ class PickemDeterministicRegression(unittest.TestCase):
         subprocess.run(["node", "--test", str(script)], check=True)
 
 
+
+def test_calendar_google_handoff(page):
+    page.route("**/rest/v1/events*",lambda r:r.abort())
+    page.goto(URL.rsplit("/",1)[0]+"/calendar.html")
+    page.evaluate("window.open=url=>window.calendarLink=url")
+    page.fill("#ct","Dinner & games")
+    page.fill("#cd","2026-12-31")
+    page.click("#google-event")
+    assert "dates=20261231%2F20270101" in page.evaluate("calendarLink")
+    page.fill("#cti","6:30 PM")
+    page.click("#google-event")
+    link=page.evaluate("calendarLink")
+    assert "dates=20261231T183000%2F20261231T193000" in link
+    assert "Dinner+%26+games" in link
