@@ -36,7 +36,7 @@ test('after cutoff submission cannot overwrite or add entries',()=>{const h=harn
 test('legacy browser backup preserves winner-only entries and payment status',()=>{const legacy={entries:[{name:'A',family:'family',paid:true,at:'2026-12-24T12:00:00Z',picks:first}],winners:['Spurs','','','','']};const h=harness(legacy);assert.deepEqual(h.state(),legacy);assert.deepEqual(h.evalJS('scores()'),[{wins:5,bonus:0,total:5}]);h.form.elements.name.value='A';h.form.elements.family.value='family';h.get('load').onclick();assert.equal(h.form.elements.g0.value,'Spurs');assert.equal(h.form.elements.m0.value,'');});
 test('actual winning margin may exceed prediction range and corrections clear stale margin',()=>{const h=harness();h.submit('A',-40);h.actual(0,'Spurs',51);assert.equal(h.state().margins[0],-51);assert.equal(h.evalJS('scores()[0].total'),7);h.get('winner0').value='Knicks';h.get('winner0').onchange();assert.equal(h.state().margins[0],null);assert.equal(h.evalJS('scores()[0].total'),0);});
 test('rules and entry pages contain reciprocal links and the correct script',()=>{const dir=path.join(__dirname,'..');const entry=fs.readFileSync(path.join(dir,'pickem.html'),'utf8');const rules=fs.readFileSync(path.join(dir,'rules.html'),'utf8');assert.match(entry,/href="rules.html"/);assert.match(rules,/href="pickem.html"/);assert.match(entry,/src="js\/app.js(?:\?[^"]*)?"/);assert.match(rules,/11 AM Central/);});
-test('all six subpages share the reference Christmas theme and six navigation links',()=>{const dir=path.join(__dirname,'..');for(const file of ['pickem.html','rules.html','santa.html','deals.html','secret-santa.html','calendar.html']){const html=fs.readFileSync(path.join(dir,file),'utf8');assert.match(html,/class="subpage(?: pickem-page)?"/);assert.match(html,/href="css\/subpages.css\?v=1"/);assert.match(html,/class="page-hero"/);assert.match(html,/class="site-nav"/);for(const link of ['index.html','santa.html','deals.html','secret-santa.html','pickem.html','calendar.html'])assert(html.includes('href="'+link+'"'));}const css=fs.readFileSync(path.join(dir,'css/subpages.css'),'utf8');for(const c of ['#14281e','#f5f1e5','#c5a15a'])assert(css.includes(c));assert.match(css,/grid-template-columns: minmax\(0, .95fr\) minmax\(0,1.05fr\)/);});
+test('all five subpages share the reference Christmas theme and five navigation links',()=>{const dir=path.join(__dirname,'..');for(const file of ['pickem.html','rules.html','santa.html','deals.html','calendar.html']){const html=fs.readFileSync(path.join(dir,file),'utf8');assert.match(html,/class="subpage(?: pickem-page)?"/);assert.match(html,/href="css\/subpages.css\?v=1"/);assert.match(html,/class="page-hero"/);assert.match(html,/class="site-nav"/);for(const link of ['index.html','santa.html','deals.html','pickem.html','calendar.html'])assert(html.includes('href="'+link+'"'));}const css=fs.readFileSync(path.join(dir,'css/subpages.css'),'utf8');for(const c of ['#14281e','#f5f1e5','#c5a15a'])assert(css.includes(c));assert.match(css,/grid-template-columns: minmax\(0, .95fr\) minmax\(0,1.05fr\)/);});
 test('restored family subpage handler preserves original storage records and renders them safely',()=>{
   const src=fs.readFileSync(path.join(__dirname,'../js/subpages.js'),'utf8');
   const key='family-letters',stored=new Map([[key,JSON.stringify([{Name:'Prior',Letter:'<b>Existing wish</b>'}])]]);
@@ -52,10 +52,10 @@ test('restored family subpage handler preserves original storage records and ren
   assert.equal(result.children[1].textContent,'New — A new wish');
   assert.equal(status.textContent,'Saved on this device.');
 });
-test('Secret Santa draw gives each unique person one different recipient',()=>{
-  const src=fs.readFileSync(path.join(__dirname,'../js/subpages.js'),'utf8'),status={textContent:''},names={value:'Alice\nBob\nCharlie\nBob'},assignments={textContent:''};
-  const draw={parentElement:{querySelector:()=>status},addEventListener(_,cb){this.click=cb;}};
-  vm.runInNewContext(src,{document:{querySelectorAll:()=>[],getElementById:id=>({draw,names,assignments})[id]}});
-  draw.click();const pairs=assignments.textContent.split('\n').map(line=>line.split(' → '));
-  assert.equal(pairs.length,3);assert.equal(new Set(pairs.map(x=>x[1])).size,3);assert(pairs.every(([a,b])=>a!==b));
+test('retired gift exchange has no page or incoming links',()=>{
+  const dir=path.join(__dirname,'..');
+  assert(!fs.existsSync(path.join(dir,'secret-santa.html')));
+  for(const name of fs.readdirSync(dir).filter(n=>n.endsWith('.html'))){
+    assert.doesNotMatch(fs.readFileSync(path.join(dir,name),'utf8'),/secret[- ]santa/i);
+  }
 });
