@@ -188,7 +188,7 @@
       })
       .catch(function () {
         sync.textContent =
-          "Shared events could not be refreshed. Please reload to retry.";
+          "Shared website events are unavailable. You can still add events directly to Google Calendar.";
         month();
         upcoming();
       });
@@ -211,6 +211,31 @@
   };
   var f = document.getElementById("addf"),
     msg = f.querySelector(".msg");
+  document.getElementById("google-event").onclick = function () {
+    const {title, date, time} = f.elements;
+    if (!title.reportValidity() || !date.reportValidity()) return;
+    if (!title.value.trim()) {msg.textContent="Enter the event name.";return;}
+    const start = new Date(date.value + "T00:00:00Z");
+    const raw = time.value.trim();
+    const match = raw.match(/^(\d{1,2})(?::([0-5]\d))?\s*(am|pm)?$/i);
+    const hour = match && Number(match[1]);
+    if (raw && (!match || (match[3] ? hour<1 || hour>12 : hour>23))) {
+      msg.textContent="Use a time like 6:00 PM or 18:00.";
+      return;
+    }
+    if (match) {
+      const h = match[3] ? hour%12 + (/pm/i.test(match[3]) ? 12 : 0) : hour;
+      start.setUTCHours(h, Number(match[2] || 0));
+    }
+    const end = new Date(start.getTime() + (match ? 3600000 : 86400000));
+    const format = d => d.toISOString().slice(0, match ? 19 : 10).replace(/[-:]/g,"");
+    const params = new URLSearchParams({
+      action:"TEMPLATE", text:title.value.trim(), dates:format(start)+"/"+format(end),
+      ctz:"America/Chicago"
+    });
+    window.open("https://calendar.google.com/calendar/render?"+params,"_blank","noopener,noreferrer");
+    msg.textContent="Choose Family in Google Calendar, review the time and save.";
+  };
   f.onsubmit = function (e) {
     e.preventDefault();
     if (f.elements._honey.value) return;
@@ -251,7 +276,7 @@
       .catch(function () {
         msg.className = "msg err";
         msg.textContent =
-          "That did not go through. Please check the date and try again.";
+          "Website save failed. Use Open in Google Calendar below the form fields to save it there.";
         msg.style.display = "block";
       })
       .then(function () {
