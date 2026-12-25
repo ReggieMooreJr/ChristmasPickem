@@ -45,7 +45,7 @@ function doPost(e){
     const {name,family,picks,margins,token}=JSON.parse(e.postData.contents);
     if(![name,family].every(v=>typeof v==='string'&&v.trim()===v&&v.length<=100&&/^\p{L}[\p{L}\p{M} .’'-]*$/u.test(v))||
        !/^[a-f0-9-]{36}$/.test(token)||![picks,margins].every(a=>Array.isArray(a)&&a.length===5)||
-       !teams.every((_,i)=>validGame(picks[i],margins[i],i)))return reply({error:'Check names, teams and margins. Use letters for names.'});
+       !teams.every((_,i)=>margins[i]%10===0&&validGame(picks[i],margins[i],i)))return reply({error:'Check names, teams and margins. Use letters for names.'});
     const hash=Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,token));
     const {rows,tab}=table();
     const matches=rows.map((r,i)=>({r,i})).filter(({r})=>Number(r[5])===2026&&identity(String(r[1]),String(r[6]))===identity(name,family));

@@ -39,7 +39,7 @@ class PickemRelease(unittest.TestCase):
         self.assertEqual(self.page.locator(".page-hero").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(20, 40, 30)")
 
     def test_edit_preservation_and_reload(self):
-        self.submit("Synthetic A",-9); self.submit("Synthetic B",12)
+        self.submit("Synthetic A",-10); self.submit("Synthetic B",20)
         p=self.page
         p.locator("#drafts > summary").click()
         p.get_by_role("checkbox",name="Paid: Synthetic A").check()
@@ -47,21 +47,21 @@ class PickemRelease(unittest.TestCase):
         p.locator('input[name=name]').fill("synthetic a")
         p.locator('input[name=family]').fill("test family")
         p.locator("#load").click()
-        self.assertEqual(p.locator('select[name=m0]').input_value(),"-9")
+        self.assertEqual(p.locator('select[name=m0]').input_value(),"-10")
         for i in range(5):
-            p.locator(f'select[name=m{i}]').select_option("15")
+            p.locator(f'select[name=m{i}]').select_option("30")
         p.locator("#save-picks").click()
         p.reload()
         changed=self.state()
         self.assertEqual(len(changed["entries"]),2)
         self.assertEqual(changed["entries"][0]["picks"],SECOND)
-        self.assertEqual(changed["entries"][0]["margins"],[15]*5)
+        self.assertEqual(changed["entries"][0]["margins"],[30]*5)
         self.assertTrue(changed["entries"][0]["paid"])
         self.assertEqual(changed["entries"][0]["at"],original["entries"][0]["at"])
         self.assertEqual(changed["entries"][1],original["entries"][1])
 
     def test_scoring_and_ties(self):
-        for name,m in [("A",-9),("B",-12),("C",-12),("D",8),("E",-40)]:
+        for name,m in [("A",-10),("B",-20),("C",-20),("D",10),("E",-40)]:
             self.submit(name,m)
         p=self.page
         p.locator("#drafts > summary").click()
@@ -77,10 +77,10 @@ class PickemRelease(unittest.TestCase):
         self.assertEqual(p.locator("#entries tr").filter(has=p.get_by_role("cell",name="D",exact=True)).locator("td").nth(5).inner_text(),"7")
 
     def test_cutoff_and_rules_link(self):
-        self.submit("Synthetic A",-1)
+        self.submit("Synthetic A",-10)
         p=self.page
         option_values=p.locator('select[name=m0] option').evaluate_all("(els)=>els.map(e=>e.value)")
-        self.assertEqual(len(option_values),81)
+        self.assertEqual(option_values,['','-40','-30','-20','-10','10','20','30','40'])
         self.assertIn("-40",option_values);self.assertIn("40",option_values);self.assertNotIn("0",option_values)
         p.clock.fast_forward(61000)
         self.assertTrue(p.locator("#save-picks").is_disabled())
@@ -166,7 +166,7 @@ def test_final_submit(page):
     page.locator('[name=name]').fill('Jane')
     page.locator('[name=family]').fill('Moore')
     for i in range(5):
-        page.locator(f'select[name=m{i}]').select_option('-5')
+        page.locator(f'select[name=m{i}]').select_option('-10')
     page.locator('#save-picks').click()
     assert page.locator('#confirmed tr').count()==0
     page.locator('#final-submit').click()
