@@ -1,0 +1,228 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Christmas Deals | Moore-Ross Family</title>
+
+  <meta name="description"
+        content="Ten affordable Christmas gift ideas
+                 with a target budget under $20.">
+
+  <link rel="stylesheet" href="./css/styles.css?v=4">
+  <script src="./js/family.js?v=4" defer></script>
+</head>
+
+<body class="home-page deals-page">
+
+<header>
+  <span>🎄 CHRISTMAS 2026 🎄</span>
+  <h1>🎁 Christmas Deals</h1>
+  <p>Great Gifts • Great Savings • Family Fun</p>
+</header>
+
+<nav aria-label="Main navigation">
+  <a href="./index.html">Home</a>
+  <a href="./santa.html">Letters to Santa</a>
+  <a href="./deals.html"
+     aria-current="page">Christmas Deals</a>
+  <a href="./secret-santa.html">Secret Santa</a>
+  <a href="./pickem.html">NBA Pick’em</a>
+  <a href="./calendar.html">Calendar</a>
+</nav>
+
+<main>
+
+  <section class="message">
+    <h2>Top 10 Secret Santa Gift Ideas</h2>
+
+    <p>Discover affordable gifts for the entire family.</p>
+
+    <h2>🎁 Target Budget: Under $20</h2>
+
+    <a class="open"
+       href="https://www.temu.com/"
+       target="_blank"
+       rel="noopener noreferrer">
+      🛍️ Shop Temu Now ↗
+    </a>
+  </section>
+
+  <div class="cards" id="gift-cards"></div>
+
+  <noscript>
+    <p>Enable JavaScript to display gift suggestions.</p>
+    <a class="open" href="https://www.temu.com/">
+      Visit Temu
+    </a>
+  </noscript>
+
+  <section class="message">
+    <h2>🎅 Ready for Secret Santa?</h2>
+
+    <p>Join our family Christmas gift exchange.</p>
+
+    <a class="open" href="./secret-santa.html">
+      Join Secret Santa →
+    </a>
+  </section>
+
+  <section class="message">
+    <h2>Shopping Information</h2>
+
+    <p>
+      These are curated gift ideas, not live Temu listings.
+      Price ranges are suggested shopping targets.
+      Actual prices, availability, taxes and shipping
+      may vary.
+    </p>
+
+    <p>
+      All purchases are completed directly on Temu.
+      The Moore-Ross website does not process payments
+      or collect payment information.
+    </p>
+  </section>
+
+</main>
+
+<footer>
+  <h2>🎄 Merry Christmas! 🎄</h2>
+  <p>With love from the Moore-Ross Family</p>
+  <p>Christmas 2026</p>
+  <p>Family is the greatest gift of all.</p>
+</footer>
+
+<script>
+(() => {
+  "use strict";
+
+  const gifts = [
+    {
+      name: "Wireless Earbuds",
+      emoji: "🎧",
+      price: "$10–$19",
+      description: "Music, podcasts and everyday listening.",
+      search: "wireless bluetooth earbuds"
+    },
+    {
+      name: "Mini Bluetooth Speaker",
+      emoji: "🔊",
+      price: "$8–$18",
+      description: "Portable music for family gatherings.",
+      search: "mini bluetooth speaker"
+    },
+    {
+      name: "LED Strip Lights",
+      emoji: "💡",
+      price: "$5–$15",
+      description: "Add color to bedrooms and gaming spaces.",
+      search: "LED RGB strip lights"
+    },
+    {
+      name: "Insulated Tumbler",
+      emoji: "☕",
+      price: "$8–$18",
+      description: "Keep your favorite drinks hot or cold.",
+      search: "insulated stainless steel tumbler"
+    },
+    {
+      name: "Portable Charger",
+      emoji: "🔋",
+      price: "$10–$19",
+      description: "Extra battery power while traveling.",
+      search: "portable phone power bank"
+    },
+    {
+      name: "Mini Massager",
+      emoji: "💆",
+      price: "$8–$19",
+      description: "A relaxing gift for the holidays.",
+      search: "mini handheld massager"
+    },
+    {
+      name: "Adjustable Phone Stand",
+      emoji: "📱",
+      price: "$4–$12",
+      description: "Useful for video calls and watching videos.",
+      search: "adjustable desktop phone stand"
+    },
+    {
+      name: "Cozy Slippers",
+      emoji: "🧦",
+      price: "$7–$18",
+      description: "Stay comfortable on cold winter mornings.",
+      search: "warm cozy house slippers"
+    },
+    {
+      name: "Family Card Game",
+      emoji: "🃏",
+      price: "$5–$15",
+      description: "Bring everyone together for game night.",
+      search: "family party card games"
+    },
+    {
+      name: "Winter Accessories",
+      emoji: "🧤",
+      price: "$5–$15",
+      description: "Warm hats, scarves and winter gloves.",
+      search: "winter hat gloves scarf gift set"
+    }
+  ];
+
+  const container = document.getElementById("gift-cards");
+
+  gifts.forEach((gift, index) => {
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const image = document.createElement("div");
+    image.className = "card-image";
+    image.textContent = gift.emoji;
+    image.setAttribute("aria-hidden", "true");
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const title = document.createElement("h3");
+    title.textContent = `${index + 1}. ${gift.name}`;
+
+    const price = document.createElement("h3");
+    price.textContent = `Target: ${gift.price}`;
+
+    const description = document.createElement("p");
+    description.textContent = gift.description;
+
+    const link = document.createElement("a");
+    link.className = "open";
+
+    const url = new URL(
+      "https://www.temu.com/search_result.html"
+    );
+
+    url.searchParams.set("search_key", gift.search);
+
+    link.href = url.toString();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Shop on Temu ↗";
+
+    link.setAttribute(
+      "aria-label",
+      `Search Temu for ${gift.name} (opens new tab)`
+    );
+
+    body.append(title, price, description, link);
+    card.append(image, body);
+    container.appendChild(card);
+  });
+
+})();
+</script>
+
+</body>
+</html>
