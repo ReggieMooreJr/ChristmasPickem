@@ -1,3 +1,4 @@
+/* Shared family.js v5: homepage, Secret Santa, Christmas Deals */
 /* CHRISTMAS HOMEPAGE SLIDESHOW */
 
 (() => {
@@ -249,4 +250,321 @@
   });
 
   loadHomepage();
+})();
+
+
+/* SECRET SANTA */
+(() => {
+  "use strict";
+  if (!document.getElementById("participant-form")) return;
+
+  const storageKey = "mooreRoss.secretSanta.v1";
+
+  let state = {
+    participants: [],
+    assignments: []
+  };
+
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(storageKey)
+    );
+
+    if (saved &&
+        Array.isArray(saved.participants) &&
+        Array.isArray(saved.assignments)) {
+      state = saved;
+    }
+  } catch (error) {
+    console.warn("Unable to load saved draw", error);
+  }
+
+  const get = id => document.getElementById(id);
+
+  function save() {
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify(state)
+      );
+      return true;
+    } catch (error) {
+      get("draw-status").textContent =
+        "Browser storage unavailable. Keep this page open.";
+      return false;
+    }
+  }
+
+  function render() {
+    const list = get("participant-list");
+    const select = get("reveal-name");
+    const locked = state.assignments.length > 0;
+
+    list.replaceChildren();
+    select.replaceChildren(
+      new Option("Select your name", "")
+    );
+
+    state.participants.forEach(name => {
+      const item = document.createElement("li");
+      item.textContent = name;
+      list.appendChild(item);
+
+      select.add(new Option(name, name));
+    });
+
+    get("participant-count").textContent =
+      `${state.participants.length} participants`;
+
+    get("participant-name").disabled = locked;
+
+    get("participant-form")
+      .querySelector("button").disabled = locked;
+
+    get("draw-button").disabled =
+      locked || state.participants.length < 2;
+
+    get("reveal-button").disabled = !locked;
+    get("assignment").textContent = "";
+
+    get("draw-status").textContent = locked
+      ? "Assignments generated. Select your name."
+      : "Add at least two participants to begin.";
+  }
+
+  get("participant-form").addEventListener(
+    "submit", event => {
+      event.preventDefault();
+
+      if (state.assignments.length) return;
+
+      const input = get("participant-name");
+      const name = input.value.trim();
+
+      if (!name) return;
+
+      const duplicate = state.participants.some(
+        person =>
+          person.toLowerCase() === name.toLowerCase()
+      );
+
+      if (duplicate) {
+        alert("This participant already exists.");
+        return;
+      }
+
+      state.participants.push(name);
+      input.value = "";
+      render();
+      save();
+    }
+  );
+
+  get("draw-button").addEventListener(
+    "click", () => {
+
+      if (state.assignments.length) return;
+
+      if (state.participants.length < 2) {
+        alert("At least two participants are required.");
+        return;
+      }
+
+      const shuffled = [...state.participants];
+
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [shuffled[i], shuffled[j]] =
+          [shuffled[j], shuffled[i]];
+      }
+
+      state.assignments = shuffled.map(
+        (name, index) => ({
+          giver: name,
+          receiver:
+            shuffled[(index + 1) % shuffled.length]
+        })
+      );
+
+      render();
+      save();
+    }
+  );
+
+  get("reveal-button").addEventListener(
+    "click", () => {
+
+      const name = get("reveal-name").value;
+
+      const match = state.assignments.find(
+        entry => entry.giver === name
+      );
+
+      get("assignment").textContent = match
+        ? `🎁 You are shopping for ${match.receiver}!`
+        : "Select your name first.";
+    }
+  );
+
+  get("hide-button").addEventListener(
+    "click", () => {
+      get("assignment").textContent = "";
+      get("reveal-name").value = "";
+    }
+  );
+
+  get("reveal-name").addEventListener(
+    "change", () => {
+      get("assignment").textContent = "";
+    }
+  );
+
+  get("reset-button").addEventListener(
+    "click", () => {
+
+      if (!confirm(
+        "Delete all participants and assignments?"
+      )) return;
+
+      state = {
+        participants: [],
+        assignments: []
+      };
+
+      render();
+      save();
+    }
+  );
+
+  render();
+
+})();
+
+/* CHRISTMAS DEALS */
+(() => {
+  "use strict";
+  if (!document.getElementById("gift-cards")) return;
+
+  const gifts = [
+    {
+      name: "Wireless Earbuds",
+      emoji: "🎧",
+      price: "$10–$19",
+      description: "Music, podcasts and everyday listening.",
+      search: "wireless bluetooth earbuds"
+    },
+    {
+      name: "Mini Bluetooth Speaker",
+      emoji: "🔊",
+      price: "$8–$18",
+      description: "Portable music for family gatherings.",
+      search: "mini bluetooth speaker"
+    },
+    {
+      name: "LED Strip Lights",
+      emoji: "💡",
+      price: "$5–$15",
+      description: "Add color to bedrooms and gaming spaces.",
+      search: "LED RGB strip lights"
+    },
+    {
+      name: "Insulated Tumbler",
+      emoji: "☕",
+      price: "$8–$18",
+      description: "Keep your favorite drinks hot or cold.",
+      search: "insulated stainless steel tumbler"
+    },
+    {
+      name: "Portable Charger",
+      emoji: "🔋",
+      price: "$10–$19",
+      description: "Extra battery power while traveling.",
+      search: "portable phone power bank"
+    },
+    {
+      name: "Mini Massager",
+      emoji: "💆",
+      price: "$8–$19",
+      description: "A relaxing gift for the holidays.",
+      search: "mini handheld massager"
+    },
+    {
+      name: "Adjustable Phone Stand",
+      emoji: "📱",
+      price: "$4–$12",
+      description: "Useful for video calls and watching videos.",
+      search: "adjustable desktop phone stand"
+    },
+    {
+      name: "Cozy Slippers",
+      emoji: "🧦",
+      price: "$7–$18",
+      description: "Stay comfortable on cold winter mornings.",
+      search: "warm cozy house slippers"
+    },
+    {
+      name: "Family Card Game",
+      emoji: "🃏",
+      price: "$5–$15",
+      description: "Bring everyone together for game night.",
+      search: "family party card games"
+    },
+    {
+      name: "Winter Accessories",
+      emoji: "🧤",
+      price: "$5–$15",
+      description: "Warm hats, scarves and winter gloves.",
+      search: "winter hat gloves scarf gift set"
+    }
+  ];
+
+  const container = document.getElementById("gift-cards");
+
+  gifts.forEach((gift, index) => {
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const image = document.createElement("div");
+    image.className = "card-image";
+    image.textContent = gift.emoji;
+    image.setAttribute("aria-hidden", "true");
+
+    const body = document.createElement("div");
+    body.className = "card-body";
+
+    const title = document.createElement("h3");
+    title.textContent = `${index + 1}. ${gift.name}`;
+
+    const price = document.createElement("h3");
+    price.textContent = `Target: ${gift.price}`;
+
+    const description = document.createElement("p");
+    description.textContent = gift.description;
+
+    const link = document.createElement("a");
+    link.className = "open";
+
+    const url = new URL(
+      "https://www.temu.com/search_result.html"
+    );
+
+    url.searchParams.set("search_key", gift.search);
+
+    link.href = url.toString();
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Shop on Temu ↗";
+
+    link.setAttribute(
+      "aria-label",
+      `Search Temu for ${gift.name} (opens new tab)`
+    );
+
+    body.append(title, price, description, link);
+    card.append(image, body);
+    container.appendChild(card);
+  });
+
 })();
