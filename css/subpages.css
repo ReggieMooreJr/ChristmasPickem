@@ -1,0 +1,51 @@
+/* Shared subpage design: evergreen hero and navigation, warm ivory canvas, gold details. */
+:root{--christmas-green:#14281e;--christmas-nav:#1b3024;--christmas-ivory:#f5f1e5;--christmas-gold:#c5a15a;--christmas-ink:#1b1d18;--christmas-red:#a7232e;--christmas-line:#c9c2ad}
+body.subpage{margin:0;min-height:100vh;background:var(--christmas-ivory);color:var(--christmas-ink);font:clamp(16px,1.18vw,23px)/1.6 Arial,Helvetica,sans-serif}
+.subpage *{box-sizing:border-box}
+.subpage .shell{width:min(calc(100% - 64px),1500px);margin-inline:auto}
+.subpage .site-nav{background:var(--christmas-nav);border-bottom:1px solid #8e8051}
+.subpage .nav-inner{display:flex;align-items:center;gap:35px;min-height:57px}
+.subpage .site-brand{flex:none;font:700 21px Georgia,serif;color:var(--christmas-gold);text-decoration:none}
+.subpage .nav-links{display:flex;flex-wrap:wrap;align-items:stretch;gap:0;min-width:0}
+.subpage .nav-links a{font-size:clamp(14px,1vw,20px);font-weight:600;text-decoration:none;color:#fffdf5;padding:13px 16px 14px;white-space:nowrap;border-bottom:3px solid transparent}
+.subpage .nav-links a[aria-current=page]{border-bottom-color:var(--christmas-gold)}
+.subpage .nav-links a:hover,.subpage .nav-links a:focus-visible{color:#f0d18a}
+.subpage .page-hero{background:var(--christmas-green);color:#fffdf5;padding:clamp(42px,4.4vw,82px) 0 clamp(38px,3.4vw,66px)}
+.subpage .eyebrow{font-size:clamp(13px,1vw,19px);font-weight:bold;text-transform:uppercase;letter-spacing:.18em;color:var(--christmas-gold);margin:0 0 20px}
+.subpage h1,.subpage h2,.subpage h3{font-family:Georgia,'Times New Roman',serif;line-height:1.14}
+.subpage h1{font-size:clamp(38px,5vw,96px);letter-spacing:-.035em;margin:0 0 18px}
+.subpage .hero-description{margin:0;color:#e6e1d2;font-size:clamp(17px,1.35vw,25px);max-width:1200px}
+.subpage .page-content{padding-block:clamp(32px,4.5vw,88px)}
+.subpage .content-grid{display:grid;grid-template-columns: minmax(0, .95fr) minmax(0,1.05fr);gap:clamp(24px,3vw,64px);align-items:start}
+.subpage section{min-width:0}
+.subpage h2{font-size:clamp(30px,3.5vw,68px);letter-spacing:-.025em;margin:0 0 26px}
+.subpage h3{font-size:clamp(23px,1.65vw,32px);margin:34px 0 15px}
+.subpage p{margin:0 0 18px}
+.subpage .gold-rule{width:90px;height:1px;background:var(--christmas-gold);margin:0 0 24px}
+.subpage .diamond-list{padding:0;margin:0 0 30px;list-style:none}
+.subpage .diamond-list li{position:relative;padding-left:30px;margin:12px 0}
+.subpage .diamond-list li::before{content:"◆";position:absolute;left:0;top:2px;color:var(--christmas-gold);font-size:.84em}
+.subpage main a{color:var(--christmas-red);font-weight:600;text-underline-offset:3px}
+.subpage label{display:block;font-size:clamp(16px,1.1vw,20px);font-weight:bold;margin:0 0 18px}
+.subpage input:not([type=radio]):not([type=checkbox]),.subpage textarea,.subpage select{display:block;width:100%;min-width:0;background:#fff;color:var(--christmas-ink);font:inherit;font-weight:400;border:1px solid #b6b19f;border-radius:5px;padding:14px 16px;margin-top:8px;min-height:50px}
+.subpage input[type=radio],.subpage input[type=checkbox]{accent-color:var(--christmas-green)}
+.subpage textarea{resize:vertical}
+.subpage button,.subpage .rules-link{display:inline-block;font:inherit;font-weight:bold;border:1px solid #a78c55;border-radius:5px;background:var(--christmas-green);color:#fffdf5;padding:12px 18px;text-decoration:none;cursor:pointer;margin:4px 4px 12px 0}
+.subpage button:hover:not(:disabled),.subpage .rules-link:hover{background:#294735}
+.subpage button:disabled{opacity:.48;cursor:not-allowed}
+.subpage :focus-visible{outline:3px solid var(--christmas-gold);outline-offset:2px}
+.subpage fieldset{min-width:0;border:1px solid var(--christmas-line);background:#fff;padding:20px;margin:0 0 16px}
+.subpage legend{color:#5d5d52;font-weight:bold;font-size:clamp(13px,.95vw,17px);text-transform:uppercase;letter-spacing:.04em;padding:4px 6px}
+.subpage .scroll{max-width:100%;overflow-x:auto}
+.subpage table{width:100%;border-collapse:collapse;text-align:left;font-size:.9em}
+.subpage th,.subpage td{padding:14px 12px;border-bottom:1px solid #d9d3c1;text-align:left;vertical-align:middle}
+.subpage th{font-family:Georgia,serif;font-weight:bold;background:#f5f1e5}
+.subpage td{background:#fff}
+.subpage .saved-list{white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0}
+.subpage .saved-list p,.subpage .saved-list article,.subpage pre.saved-list:not(:empty){background:#fff;border:1px solid var(--christmas-line);padding:14px 16px;white-space:pre-wrap}
+.subpage .form-status:not(:empty),.subpage #status:not(:empty){color:#183f2d;font-weight:bold}
+.subpage .rules-content{max-width:1050px}
+.subpage .rules-content section+section{margin-top:42px;padding-top:38px;border-top:1px solid var(--christmas-line)}
+.subpage small{display:block;color:#56584c;font-size:.75em}
+@media(max-width:1000px){.subpage .nav-inner{flex-wrap:wrap;gap:4px;padding-top:10px}.subpage .nav-links a{padding:9px 9px 11px}.subpage .shell{width:calc(100% - 48px)}}
+@media(max-width:720px){.subpage .shell{width:calc(100% - 32px)}.subpage .content-grid{grid-template-columns:minmax(0,1fr)}.subpage .site-brand{font-size:19px}.subpage .page-hero{padding:32px 0 36px}.subpage .page-content{padding-block:30px}.subpage h2{margin-bottom:18px}.subpage label{margin-bottom:14px}.subpage fieldset{padding:14px}}

@@ -36,15 +36,15 @@ flowchart LR
     A[Feature branch] --> B[Pull request]
     B --> C[dev]
     C --> D[DEV validation]
-    D --> E[Upgrades-Preview]
-    E --> F[UAT acceptance]
-    F --> G[main]
+    D --> E[Approved production pull request]
+    E --> G[main]
     G --> H[Production deployment]
+    G --> U[Stable release baseline: uat]
 
 |Environment|Branch            |Website                                                    |Purpose                          |
 |-----------|------------------|-----------------------------------------------------------|---------------------------------|
 |DEV        |`dev`             |[DEV](https://moore-ross-family-christmas-dev.surge.sh/)   |Integration and automated testing|
-|UAT        |`Upgrades-Preview`|[UAT](https://moore-ross-family-christmas-uat.surge.sh/)   |Family representative acceptance |
+|UAT        |`uat`             |[UAT](https://moore-ross-family-christmas-uat.surge.sh/)   |Stable approved baseline (N-1 or N) |
 |PROD       |`main`            |[Production](https://moore-ross-family-christmas.surge.sh/)|Approved family releases         |
 
 DEV and UAT domains are proposed and not confirmed live. The production URL is the historical site address; current availability and ownership are unverified.
@@ -83,8 +83,8 @@ CSS and JavaScript paths must match the actual HTML references. This is a target
 3. Implement the smallest useful change and add or update tests.
 4. Open a pull request into dev; include screenshots for visual changes, test evidence and data-impact notes.
 5. Review code, resolve comments and require passing configured checks before merging.
-6. Promote dev to Upgrades-Preview through a pull request; run UAT and obtain acceptance.
-7. Promote the approved UAT revision to main through a pull request; verify production deployment and record the release.
+6. After DEV/QA passes, open a pull request directly from dev to main; require approval before merging.
+7. Verify the production deployment and tag its approved release. Keep UAT at the prior stable release for routine updates; separately promote the approved release after a major release. See [Release workflow](docs/RELEASE_WORKFLOW.md).
 
 Example:
 
@@ -104,7 +104,7 @@ Pull request checklist
 ☐ Desktop and mobile behavior verified
 ☐ No secrets, private family data or unapproved photos committed
 ☐ Data migration and rollback impact documented
-☐ UAT approval recorded for production promotion
+☐ DEV/QA approval recorded for production promotion
 
 Definition of done
 
@@ -158,7 +158,7 @@ Track agent success rate, human acceptance rate, false positives, cost per task 
 
 8. CI/CD and release governance
 
-The proposed GitHub Actions workflow at .github/workflows/deploy.yml maps pushes on dev, Upgrades-Preview and main to their respective Surge domains. Keep the workflow synchronized across branches.
+The proposed GitHub Actions workflow at .github/workflows/deploy.yml maps pushes on dev, uat and main to their respective Surge domains. Keep the workflow synchronized across branches.
 
 Target pipeline: checkout → install dependencies → validate structure → run tests → package approved static assets → publish test/build artifacts → deploy → verify HTTP and commit marker → report status.
 

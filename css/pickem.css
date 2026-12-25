@@ -1,0 +1,14 @@
+/* Pick'em-specific game cards and organizer layout. Common theme is in subpages.css. */
+.subpage.pickem-page .entry-panel #deadline{font-size:.84em;color:#56584c}
+.subpage.pickem-page .dashboard{border-top:1px solid var(--christmas-line);margin-top:48px;padding-top:38px}
+.subpage.pickem-page #games fieldset h3{font:700 1.05em Arial,sans-serif;margin:0 0 12px}
+.subpage.pickem-page #games fieldset label.team-option{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:calc(50% - 5px);margin:0 5px 12px 0;min-height:58px;padding:10px;background:var(--christmas-ivory);border:1px solid #b6b19f;border-radius:5px;cursor:pointer;text-align:center;font-weight:500}
+.subpage.pickem-page #games fieldset label.team-option + label.team-option{margin-right:0}
+.subpage.pickem-page #games fieldset label.team-option:has(input:checked){background:#dfe8d8;border-color:#375f42;color:#123c2c;font-weight:bold}
+.subpage.pickem-page #games fieldset label.team-option:has(input:focus-visible){outline:3px solid var(--christmas-gold)}
+.subpage.pickem-page #games fieldset label:last-child{margin-bottom:0}
+.subpage.pickem-page #results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.subpage.pickem-page #results fieldset{margin:0}
+.subpage.pickem-page .actions{display:flex;flex-wrap:wrap;margin-top:15px}
+.subpage.pickem-page #pot{margin-top:20px}
+@media(max-width:360px){.subpage.pickem-page #games fieldset label.team-option{width:100%;margin-right:0}}

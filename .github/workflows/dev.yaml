@@ -1,0 +1,107 @@
+
+name: DEV - Build Test and Deploy
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: christmas-dev-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pytest-playwright pytest-html
+          if [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
+          python -m playwright install --with-deps chromium
+
+      - name: Validate website
+        run: |
+          test -f index.html
+          test -d Images
+          test -d tests
+
+      - name: Start local website
+        run: |
+          python -m http.server 8000 > /tmp/site.log 2>&1 &
+          curl --retry 10 --retry-connrefused \
+            --retry-delay 1 --fail http://localhost:8000/
+
+      - name: Execute Python tests
+        run: |
+          pytest tests/ -v \
+            --html=dev-test-report.html \
+            --self-contained-html
+        env:
+          BASE_URL: http://localhost:8000
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dev-test-results
+          path: dev-test-report.html
+
+      - name: Build website artifact
+        run: |
+          mkdir -p dist
+          rsync -av --prune-empty-dirs \
+            --include='*/' \
+            --include='*.html' \
+            --include='*.css' \
+            --include='*.js' \
+            --include='*.png' \
+            --include='*.jpg' \
+            --include='*.jpeg' \
+            --include='*.webp' \
+            --include='*.svg' \
+            --include='*.gif' \
+            --include='*.ico' \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='tests/' \
+            --exclude='dist/' \
+            --exclude='*-test-report.html' \
+            --exclude='*' ./ dist/
+
+      - name: Deploy DEV to Surge
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        run: |
+          npx --yes surge ./dist \
+            moore-ross-family-christmas-dev.surge.sh
+        env:
+          SURGE_LOGIN: ${{ secrets.SURGE_LOGIN }}
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+
+      - name: DEV smoke test
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        run: |
+          curl --fail --retry 5 \
+            https://moore-ross-family-christmas-dev.surge.sh/
