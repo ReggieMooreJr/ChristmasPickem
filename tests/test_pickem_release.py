@@ -46,10 +46,12 @@ class PickemRelease(unittest.TestCase):
 
     def test_homepage_theme_on_mobile(self):
         self.page.set_viewport_size({"width":390,"height":844})
-        self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(7, 30, 23)")
+        self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(245, 241, 229)")
+        self.assertEqual(self.page.locator(".page-hero").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(20, 40, 30)")
         self.assertTrue(self.page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"))
         self.page.get_by_role("link",name="View official rules").click()
-        self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(7, 30, 23)")
+        self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(245, 241, 229)")
+        self.assertEqual(self.page.locator(".page-hero").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(20, 40, 30)")
 
     def test_edit_preservation_and_reload(self):
         self.submit("Synthetic A",-9); self.submit("Synthetic B",12)
@@ -102,6 +104,26 @@ class PickemRelease(unittest.TestCase):
         self.assertIn("Official Christmas Pick",p.title())
         p.get_by_role("link",name="Return to Pick’em").first.click()
         self.assertTrue(p.locator("#save-picks").is_disabled())
+
+    def test_subpage_theme_and_functionality(self):
+        base=URL.rsplit("/",1)[0]
+        for filename,key,values in [("santa.html","letters",{"Name":"Synthetic child","Letter":"Synthetic wish"}),("deals.html","deals",{"Item":"Synthetic deal","Link":"https://example.com/"}),("calendar.html","events",{"Event":"Synthetic event","Date":"2026-12-25"})]:
+            self.page.goto(base+"/"+filename)
+            self.assertEqual(self.page.locator("body").evaluate("(el)=>getComputedStyle(el).backgroundColor"),"rgb(245, 241, 229)")
+            for field,value in values.items():
+                self.page.locator(f'[name="{field}"]').fill(value)
+            self.page.locator("form button").click()
+            self.assertIn("Saved",self.page.locator(".form-status").inner_text())
+            self.page.reload()
+            self.assertIn(next(iter(values.values())),self.page.locator(f'[data-list="{key}"]').inner_text())
+        self.page.goto(base+"/secret-santa.html")
+        self.page.locator("#names").fill("Alice\nBob\nCharlie")
+        self.page.locator("#draw").click()
+        lines=self.page.locator("#assignments").inner_text().splitlines()
+        self.assertEqual(len(lines),3)
+        for line in lines:
+            giver,recipient=line.split(" → ")
+            self.assertNotEqual(giver,recipient)
 
     def test_legacy_data_is_preserved(self):
         d={"entries":[{"name":"Legacy","family":"Test Family","paid":True,"at":"2026-12-24T12:00:00Z","picks":FIRST}],"winners":["Spurs","","","",""]}

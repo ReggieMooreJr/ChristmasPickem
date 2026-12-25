@@ -1,5 +1,6 @@
 'use strict';
 const games = [['Spurs','Knicks'],['Heat','Celtics'],['76ers','Lakers'],['Thunder','Timberwolves'],['Nuggets','Warriors']];
+const tipoffs=['11:00 AM CT','1:30 PM CT','4:00 PM CT','7:00 PM CT','9:30 PM CT'];
 const key = 'mooreRossChristmas2026';
 const cutoff = Date.parse('2026-12-25T17:00:00Z');
 const $ = id => document.getElementById(id);
@@ -58,9 +59,9 @@ $('load').onclick=()=>{
   loadEntry(data.entries[i]);
 };
 games.forEach((g,i)=>{
-  const f=node('fieldset');f.append(node('legend',`Game ${i+1}: ${g.join(' vs ')}`));
+  const f=node('fieldset');f.append(node('legend',`Game ${i+1} · ${tipoffs[i]}`),node('h3',g.join(' at ')));
   g.forEach(t=>{
-    const l=node('label'),r=node('input');r.type='radio';r.name='g'+i;r.value=t;r.required=true;
+    const l=node('label'),r=node('input');l.className='team-option';r.type='radio';r.name='g'+i;r.value=t;r.required=true;
     r.onchange=()=>{const s=form.elements['m'+i];if(s.value&&signedWinner(Number(s.value),i)!==t)s.value='';};
     l.append(r,document.createTextNode(' '+t));f.append(l);
   });
