@@ -1,0 +1,58 @@
+name: Connect Google Sheets and release Pickem
+on:
+  workflow_dispatch:
+    inputs:
+      web_app:
+        description: Google Apps Script web app URL ending in /exec (public URL only)
+        type: string
+        required: true
+permissions: {}
+concurrency: connect-picks
+jobs:
+  connect:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Verify Google web app and prepare the reviewed changes
+        env:
+          WEB_APP: ${{ inputs.web_app }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$WEB_APP" =~ ^https://script\.google\.com/macros/s/[A-Za-z0-9_-]+/exec$ ]]; then
+            echo "::error::Paste the web app URL from Deploy > Manage deployments, ending in /exec."
+            exit 1
+          fi
+          curl --silent --show-error --fail --location --proto '=https' --max-time 45 "$WEB_APP" |
+            jq -e 'type=="object" and (.entries|type=="array") and all(.entries[]; .id and .name and .family)' >/dev/null ||
+            { echo "::error::Google did not return the Pickem entries. Check the deployment permissions and script."; exit 1; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git merge --no-ff --no-commit aecdb6f811e1c5f657e899f96ccc3ef05f419da2
+          python3 - <<'PY'
+          import os,re
+          from pathlib import Path
+          p=Path("js/submissions.js")
+          s,n=re.subn(r"^const sheetEndpoint = '[^']*';", "const sheetEndpoint = '"+os.environ["WEB_APP"]+"';",p.read_text(),flags=re.M)
+          if n!=1: raise SystemExit("Unexpected configuration. Stopping before push.")
+          p.write_text(s)
+          PY
+          node --check js/submissions.js
+          node --test tests/*.cjs
+          git add js/submissions.js
+          if ! git diff --cached --quiet; then
+            git commit -m 'Connect confirmed Pickem submissions to Google Sheets'
+            git push origin HEAD:main
+          fi
+      - name: Start production tests and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run prod.yaml --ref main
+          echo "Follow [production tests and deployment](https://github.com/$GITHUB_REPOSITORY/actions/workflows/prod.yaml)." >> "$GITHUB_STEP_SUMMARY"
