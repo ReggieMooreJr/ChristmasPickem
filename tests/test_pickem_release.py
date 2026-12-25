@@ -84,7 +84,7 @@ class PickemRelease(unittest.TestCase):
         p.locator("#winner1").select_option("Celtics")
         p.locator("#actual1").fill("10")
         p.locator("#actual1").press("Tab")
-        self.assertEqual(p.get_by_role("row").filter(has_text="D").locator("td").nth(5).inner_text(),"7")
+        self.assertEqual(p.locator("#entries tr").filter(has=p.get_by_role("cell",name="D",exact=True)).locator("td").nth(5).inner_text(),"7")
 
     def test_cutoff_and_rules_link(self):
         self.submit("Synthetic A",-1)
