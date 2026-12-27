@@ -1,0 +1,90 @@
+name: Production Health Check
+on:
+  schedule:
+    - cron: '0 4,5,11,12,19,20 * * *'
+  workflow_dispatch:
+    inputs:
+      send_sms:
+        description: Send SMS report to an approved recipient
+        type: boolean
+        default: false
+      phone:
+        description: Optional approved phone in E.164 format; blank uses owner number
+        type: string
+        required: false
+permissions:
+  contents: read
+concurrency:
+  group: production-health-check
+  cancel-in-progress: false
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Central Time schedule
+        id: schedule
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          hour=$(TZ=America/Chicago date +%H)
+          if [[ "$EVENT" == workflow_dispatch || "$hour" =~ ^(06|14|22)$ ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v7
+        if: steps.schedule.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        if: steps.schedule.outputs.run == 'true'
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run production checks
+        if: steps.schedule.outputs.run == 'true'
+        env:
+          SITE_URL: https://moore-ross-family-christmas.surge.sh/
+        run: python monitoring/production_health.py
+      - name: Upload test report
+        if: always() && steps.schedule.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-health-results
+          path: phc-results.json
+      - name: Send SMS test results
+        if: always() && steps.schedule.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.send_sms)
+        env:
+          TWILIO_ACCOUNT_SID: ${{ secrets.PHC_TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.PHC_TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM: ${{ secrets.PHC_TWILIO_FROM }}
+          OWNER_PHONE: ${{ secrets.PRODHC_NUM }}
+          APPROVED_PHONES: ${{ secrets.PHC_APPROVED_PHONES }}
+          REQUESTED_PHONE: ${{ inputs.phone }}
+        run: |
+          python - <<'PY'
+          import os,json,re,base64,urllib.request,urllib.parse
+          from pathlib import Path
+          owner=os.environ["OWNER_PHONE"].strip()
+          phone=os.environ.get("REQUESTED_PHONE","").strip() or owner
+          allowed={owner,*[n.strip() for n in os.environ.get("APPROVED_PHONES","").split(",") if n.strip()]}
+          if not re.fullmatch(r"\+[1-9][0-9]{7,14}",phone) or phone not in allowed:
+              raise SystemExit("Recipient is not an approved SMS number")
+          p=Path("phc-results.json")
+          rows=json.loads(p.read_text()) if p.exists() else [{"test":"Execution","status":"FAIL"}]
+          passed=bool(rows) and all(r["status"]=="PASS" for r in rows)
+          body="Christmas PHC: "+("PASS" if passed else "FAIL")+"\n"+"\n".join(r["status"]+" "+r["test"] for r in rows)
+          body+="\nhttps://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]
+          sid=os.environ["TWILIO_ACCOUNT_SID"]
+          token=os.environ["TWILIO_AUTH_TOKEN"]
+          payload=urllib.parse.urlencode({"To":phone,"From":os.environ["TWILIO_FROM"],"Body":body}).encode()
+          req=urllib.request.Request("https://api.twilio.com/2010-04-01/Accounts/"+sid+"/Messages.json",data=payload)
+          req.add_header("Authorization","Basic "+base64.b64encode((sid+":"+token).encode()).decode())
+          with urllib.request.urlopen(req,timeout=30) as response:
+              result=json.load(response)
+              if result.get("status") in ("failed","undelivered"):
+                  raise SystemExit("SMS provider rejected message")
+          print("SMS accepted by provider; handset delivery not verified.")
+          PY
