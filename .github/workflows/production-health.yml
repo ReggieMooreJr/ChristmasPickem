@@ -60,7 +60,7 @@ jobs:
           TWILIO_ACCOUNT_SID: ${{ secrets.PHC_TWILIO_ACCOUNT_SID }}
           TWILIO_AUTH_TOKEN: ${{ secrets.PHC_TWILIO_AUTH_TOKEN }}
           TWILIO_FROM: ${{ secrets.PHC_TWILIO_FROM }}
-          OWNER_PHONE: ${{ secrets.PHC_OWNER_PHONE }}
+          OWNER_PHONE: ${{ secrets.PRODHC_NUM }}
           APPROVED_PHONES: ${{ secrets.PHC_APPROVED_PHONES }}
           REQUESTED_PHONE: ${{ inputs.phone }}
         run: |
