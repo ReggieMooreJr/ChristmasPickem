@@ -160,5 +160,34 @@
     <p>Christmas 2026</p>
     <p>Family is the greatest gift of all.</p>
   </footer>
+<aside aria-label="Christmas music" style="position:fixed;bottom:16px;right:16px;z-index:1000;background:#164b35;color:white;padding:12px;border-radius:14px;box-shadow:0 3px 12px #0005">
+  <button id="christmas-music-toggle" type="button" aria-pressed="false" style="background:#fff;color:#164b35;border:0;border-radius:8px;padding:10px;cursor:pointer">♫ Play Christmas music</button>
+  <a id="christmas-music-download" download="jingle-bells.wav" style="display:block;color:white;margin-top:8px;text-align:center">Download Jingle Bells</a>
+  <span id="christmas-music-status" role="status" style="display:block"></span>
+</aside>
+<script>
+(() => {
+  // Public-domain Jingle Bells melody; original synthesized bell recording.
+  const notes = [[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[64,.5],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,.5],[64,4],[65,1],[65,1],[65,1.5],[65,.5],[65,1],[64,1],[64,1],[64,.5],[67,.5],[67,1],[65,1],[62,1],[60,4]];
+  const rate=22050, beat=.43, length=Math.ceil(rate*(notes.reduce((s,n)=>s+n[1],0)*beat+.6));
+  const buffer=new ArrayBuffer(44+length*2), view=new DataView(buffer);
+  const str=(o,s)=>{for(let i=0;i<s.length;i++)view.setUint8(o+i,s.charCodeAt(i));};
+  str(0,'RIFF');view.setUint32(4,36+length*2,true);str(8,'WAVE');str(12,'fmt ');view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,rate,true);view.setUint32(28,rate*2,true);view.setUint16(32,2,true);view.setUint16(34,16,true);str(36,'data');view.setUint32(40,length*2,true);
+  let pos=0;
+  for(const [note,duration] of notes){
+    const count=Math.round(duration*beat*rate), f=440*Math.pow(2,(note-69)/12);
+    for(let i=0;i<count;i++){const t=i/rate, env=Math.min(1,t/.008)*Math.exp(-3*t)*Math.min(1,(count-i)/(.025*rate));const a=2*Math.PI*f*t;const sample=.32*env*(Math.sin(a)+.28*Math.sin(2*a)+.12*Math.sin(3*a));view.setInt16(44+2*(pos+i),Math.round(sample*32767),true);}
+    pos+=count;
+  }
+  const url=URL.createObjectURL(new Blob([buffer],{type:'audio/wav'}));
+  const audio=new Audio(url);audio.loop=true;audio.volume=.35;
+  const button=document.getElementById('christmas-music-toggle'), status=document.getElementById('christmas-music-status');
+  document.getElementById('christmas-music-download').href=url;
+  const sync=()=>{button.textContent=audio.paused?'♫ Play Christmas music':'Ⅱ Pause Christmas music';button.setAttribute('aria-pressed',String(!audio.paused));};
+  button.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();}else{audio.pause();}try{localStorage.setItem('christmas-music-enabled',String(!audio.paused));}catch{}status.textContent='';}catch{status.textContent='Tap Play to try again.';}sync();});
+  audio.addEventListener('play',sync);audio.addEventListener('pause',sync);
+  try{if(localStorage.getItem('christmas-music-enabled')==='true')audio.play().catch(()=>{});}catch{}
+})();
+</script>
 </body>
 </html>

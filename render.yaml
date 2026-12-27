@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: christmas-pickem-dev
+    runtime: python
+    branch: dev
+    plan: starter
+    autoDeploy: false
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend --workers 1 --threads 4 --timeout 120 api:app
+    healthCheckPath: /health
+    disk:
+      name: reviews
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: REPORT_DIR
+        value: /var/data/reviews
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: GOOGLE_APPLICATION_CREDENTIALS
+        value: /etc/secrets/google.json
+      - key: REVIEW_ACCESS_TOKEN
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
