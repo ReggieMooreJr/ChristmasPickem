@@ -91,26 +91,38 @@ with sync_playwright() as p:
         require("Entries are saved in this browser only" in page.locator("body").inner_text(),"Storage contract changed; refusing synthetic write")
         fill(10)
         expect(row()).to_have_count(1)
-    check("PHC-003 Isolated historical create",create)
     def persist():
         visit()
         visit("pickem.html")
         expect(row()).to_have_count(1)
-    check("PHC-004 Navigation persistence",persist)
     def edit():
         row().get_by_role("button",name="Edit").click()
         fill(-10)
         row().get_by_role("button",name="Edit").click()
         for i in range(5): expect(page.locator(f"[name=m{i}]")).to_have_value("-10")
-    check("PHC-005 Edit",edit)
     def remove():
+        expect(row()).to_have_count(1)
         page.once("dialog",lambda d:d.accept())
         row().get_by_role("button",name="Remove").click()
         expect(row()).to_have_count(0)
-    check("PHC-006 Delete",remove)
-    check("PHC-007 Reload after delete",lambda:(page.reload(),expect(row()).to_have_count(0)))
-    check("PHC-015 Cleanup",lambda:require(page.evaluate("(n)=>!JSON.parse(localStorage.getItem('mooreRossChristmas2026')||'{\"entries\":[]}').entries.some(e=>e.name===n)",name),"Synthetic entry remains"))
-    context.close()
+    def entries():
+        return page.evaluate("()=>JSON.parse(localStorage.getItem('mooreRossChristmas2026')||'{\"entries\":[]}').entries")
+    baseline=[]
+    try:
+        visit("pickem.html")
+        baseline=entries()
+        require(not baseline,"Fresh synthetic browser unexpectedly contains entries")
+        check("PHC-003 CREATE",create)
+        check("PHC-004 READ after navigation",persist)
+        check("PHC-005 UPDATE opposite picks",edit)
+    except Exception as e:
+        results.append({"test":"CRUD setup","status":"FAIL","detail":str(e)})
+    finally:
+        check("PHC-006 DELETE synthetic entry",remove)
+        check("PHC-007 READ after delete",lambda:(page.reload(),expect(row()).to_have_count(0)))
+        check("PHC-015 Verify original data restored",lambda:require(entries()==baseline,"Original entry data not restored"))
+        # Destroy the isolated browser context even when a CRUD assertion fails.
+        context.close()
     browser.close()
 check("PHC-014 Browser and HTTP errors",lambda:require(not errors,"; ".join(errors)))
 Path("phc-results.json").write_text(json.dumps(results,indent=2))
