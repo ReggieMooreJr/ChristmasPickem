@@ -1,0 +1,76 @@
+name: Production Health Check
+on:
+  schedule:
+    - cron: '0 4,5,11,12,19,20 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-health-check
+  cancel-in-progress: false
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Select Central Time schedule
+        id: schedule
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          hour=$(TZ=America/Chicago date +%H)
+          if [[ "$EVENT" == workflow_dispatch || "$hour" =~ ^(06|14|22)$ ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-python@v7
+        if: steps.schedule.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+      - name: Install browser
+        if: steps.schedule.outputs.run == 'true'
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Run production checks
+        if: steps.schedule.outputs.run == 'true'
+        env:
+          SITE_URL: https://moore-ross-family-christmas.surge.sh/
+        run: python monitoring/production_health.py
+      - name: Upload test report
+        if: always() && steps.schedule.outputs.run == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: production-health-results
+          path: phc-results.json
+      - name: Email individual test results
+        if: always() && steps.schedule.outputs.run == 'true'
+        env:
+          SMTP_HOST: ${{ secrets.PHC_SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.PHC_SMTP_PORT }}
+          SMTP_USER: ${{ secrets.PHC_SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.PHC_SMTP_PASSWORD }}
+          RECIPIENT: mikodad@icloud.com
+        run: |
+          python - <<'PY'
+          import os,json,smtplib,ssl
+          from pathlib import Path
+          from email.message import EmailMessage
+          p=Path("phc-results.json")
+          rows=json.loads(p.read_text()) if p.exists() else [{"test":"Health check execution","status":"FAIL","detail":"No report generated"}]
+          passed=bool(rows) and all(r["status"]=="PASS" for r in rows)
+          m=EmailMessage()
+          m["Subject"]="Christmas Production Health: "+("PASS" if passed else "FAIL")
+          m["From"]=os.environ["SMTP_USER"]
+          m["To"]=os.environ["RECIPIENT"]
+          m.set_content(("All executed checks passed." if passed else "One or more checks failed.")+"\n\n"+"\n".join(r["status"]+" | "+r["test"]+" "+r.get("detail","") for r in rows)+"\n\nhttps://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"])
+          port=int(os.environ.get("SMTP_PORT") or 587)
+          if port==465:
+              with smtplib.SMTP_SSL(os.environ["SMTP_HOST"],port,context=ssl.create_default_context(),timeout=30) as s:
+                  s.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);s.send_message(m)
+          else:
+              with smtplib.SMTP(os.environ["SMTP_HOST"],port,timeout=30) as s:
+                  s.starttls(context=ssl.create_default_context());s.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);s.send_message(m)
+          PY
