@@ -3,6 +3,15 @@ on:
   schedule:
     - cron: '0 4,5,11,12,19,20 * * *'
   workflow_dispatch:
+    inputs:
+      send_sms:
+        description: Send SMS report to an approved recipient
+        type: boolean
+        default: false
+      phone:
+        description: Optional approved phone in E.164 format; blank uses owner number
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -45,32 +54,37 @@ jobs:
         with:
           name: production-health-results
           path: phc-results.json
-      - name: Email individual test results
-        if: always() && steps.schedule.outputs.run == 'true'
+      - name: Send SMS test results
+        if: always() && steps.schedule.outputs.run == 'true' && (github.event_name == 'schedule' || inputs.send_sms)
         env:
-          SMTP_HOST: ${{ secrets.PHC_SMTP_HOST }}
-          SMTP_PORT: ${{ secrets.PHC_SMTP_PORT }}
-          SMTP_USER: ${{ secrets.PHC_SMTP_USER }}
-          SMTP_PASSWORD: ${{ secrets.PHC_SMTP_PASSWORD }}
-          RECIPIENT: mikodad@icloud.com
+          TWILIO_ACCOUNT_SID: ${{ secrets.PHC_TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.PHC_TWILIO_AUTH_TOKEN }}
+          TWILIO_FROM: ${{ secrets.PHC_TWILIO_FROM }}
+          OWNER_PHONE: ${{ secrets.PHC_OWNER_PHONE }}
+          APPROVED_PHONES: ${{ secrets.PHC_APPROVED_PHONES }}
+          REQUESTED_PHONE: ${{ inputs.phone }}
         run: |
           python - <<'PY'
-          import os,json,smtplib,ssl
+          import os,json,re,base64,urllib.request,urllib.parse
           from pathlib import Path
-          from email.message import EmailMessage
+          owner=os.environ["OWNER_PHONE"].strip()
+          phone=os.environ.get("REQUESTED_PHONE","").strip() or owner
+          allowed={owner,*[n.strip() for n in os.environ.get("APPROVED_PHONES","").split(",") if n.strip()]}
+          if not re.fullmatch(r"\+[1-9][0-9]{7,14}",phone) or phone not in allowed:
+              raise SystemExit("Recipient is not an approved SMS number")
           p=Path("phc-results.json")
-          rows=json.loads(p.read_text()) if p.exists() else [{"test":"Health check execution","status":"FAIL","detail":"No report generated"}]
+          rows=json.loads(p.read_text()) if p.exists() else [{"test":"Execution","status":"FAIL"}]
           passed=bool(rows) and all(r["status"]=="PASS" for r in rows)
-          m=EmailMessage()
-          m["Subject"]="Christmas Production Health: "+("PASS" if passed else "FAIL")
-          m["From"]=os.environ["SMTP_USER"]
-          m["To"]=os.environ["RECIPIENT"]
-          m.set_content(("All executed checks passed." if passed else "One or more checks failed.")+"\n\n"+"\n".join(r["status"]+" | "+r["test"]+" "+r.get("detail","") for r in rows)+"\n\nhttps://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"])
-          port=int(os.environ.get("SMTP_PORT") or 587)
-          if port==465:
-              with smtplib.SMTP_SSL(os.environ["SMTP_HOST"],port,context=ssl.create_default_context(),timeout=30) as s:
-                  s.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);s.send_message(m)
-          else:
-              with smtplib.SMTP(os.environ["SMTP_HOST"],port,timeout=30) as s:
-                  s.starttls(context=ssl.create_default_context());s.login(os.environ["SMTP_USER"],os.environ["SMTP_PASSWORD"]);s.send_message(m)
+          body="Christmas PHC: "+("PASS" if passed else "FAIL")+"\n"+"\n".join(r["status"]+" "+r["test"] for r in rows)
+          body+="\nhttps://github.com/"+os.environ["GITHUB_REPOSITORY"]+"/actions/runs/"+os.environ["GITHUB_RUN_ID"]
+          sid=os.environ["TWILIO_ACCOUNT_SID"]
+          token=os.environ["TWILIO_AUTH_TOKEN"]
+          payload=urllib.parse.urlencode({"To":phone,"From":os.environ["TWILIO_FROM"],"Body":body}).encode()
+          req=urllib.request.Request("https://api.twilio.com/2010-04-01/Accounts/"+sid+"/Messages.json",data=payload)
+          req.add_header("Authorization","Basic "+base64.b64encode((sid+":"+token).encode()).decode())
+          with urllib.request.urlopen(req,timeout=30) as response:
+              result=json.load(response)
+              if result.get("status") in ("failed","undelivered"):
+                  raise SystemExit("SMS provider rejected message")
+          print("SMS accepted by provider; handset delivery not verified.")
           PY
