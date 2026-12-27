@@ -1,0 +1,9 @@
+# ISSUE-002: Manual release URL validation failure
+Run 51791036753 / job 160165611437: GitHub confirms validation/preparation failed and production release was skipped. User evidence says rejection occurred before network access; raw logs not independently inspected. Rollback 894a6034fd003dfd739bf4f7cc65d5518ff0405c is confirmed as revert of failed manual Google Sheets release workflow.
+Root cause: invalid or missing input rejected by URL gate; exact rejected value unknown. Legacy workflow also allowed direct main writes. Do not restore it.
+Development: dev; production: main only after owner PR approval. No production PR or merge.
+Fix: validate missing/malformed/valid HTTPS script.google.com/macros/s/<id>/exec URL and response schema separately. No direct main writes. Manual dev release with unit/integration/browser regression, Node 24 benchmarks, isolated fixtures, dev deployment and report.
+Failure agent: sanitized persistent records, fingerprint deduplication, model-assisted test proposals with human review, no automatic production writes.
+Benchmarks: inventory every API operation; pick create/edit/read and calendar create/read against isolated fixtures; p50/p95/error rate and baseline comparison. Do not treat mock latency as live service latency.
+Family Memories: preserve slideshow and theme, authenticated private upload, SHA-256 exact duplicate and perceptual warning, server validation, proposed 10 MB input, 2 MB output, 1920px long edge. Google Photos shared album requires owner authorization and API limitation verification; no automatic sync claim.
+Status: URL validation and initial dev workflow implemented in this PR; full benchmark coverage, persistent model-assisted incident service and private photo backend remain pending. Live UAT requires reviewed merge to dev and successful deployment.
