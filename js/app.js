@@ -108,7 +108,12 @@ function scores(){
     if(actual===null)return;
     const ranked=data.entries.map((e,j)=>({j,margin:e.margins[i]})).filter(r=>r.margin!==null)
       .map(r=>({...r,error:Math.abs(r.margin-actual)})).sort((a,b)=>a.error-b.error);
-    ranked.forEach((r,k)=>{const rank=ranked.findIndex(x=>x.error===r.error)+1;totals[r.j].bonus+=rank===1?2:rank<=3?1:0;});
+    let rank=0, previousError;
+    ranked.forEach((r,k)=>{
+      if(k===0||r.error!==previousError)rank=k+1;
+      previousError=r.error;
+      totals[r.j].bonus+=rank===1?2:rank<=3?1:0;
+    });
   });
   totals.forEach(t=>t.total=t.wins+t.bonus);return totals;
 }
