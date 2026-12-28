@@ -1,0 +1,94 @@
+name: AI PR Remediation
+on:
+  issue_comment:
+    types: [created]
+permissions: {}
+concurrency:
+  group: ai-fix-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  propose:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai-fix ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: python automation/pr_agent.py
+        env:
+          MODE: fix
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_PR_MODEL: ${{ vars.AI_PR_MODEL }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: proposed-fix
+          path: |
+            proposal.patch
+            proposal.json
+          if-no-files-found: error
+  test:
+    needs: propose
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: proposed-fix
+      - id: meta
+        run: echo "sha=$(jq -r .sha proposal.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          cd candidate
+          git apply --check ../proposal.patch
+          git apply ../proposal.patch
+          git diff --check
+          bash release/quality-gate.sh
+  update:
+    needs: [propose, test]
+    runs-on: ubuntu-latest
+    environment: ai-remediation
+    permissions:
+      contents: write
+      pull-requests: read
+      issues: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: proposed-fix
+      - id: meta
+        run: echo "sha=$(jq -r .sha proposal.json)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.meta.outputs.sha }}
+          path: candidate
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch=$(jq -r .branch proposal.json)
+          sha=$(jq -r .sha proposal.json)
+          number=$(jq -r .number proposal.json)
+          [[ "$branch" != main && "$branch" != dev && "$branch" != uat ]]
+          git check-ref-format "refs/heads/$branch"
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$number" > current.json
+          jq -e --arg sha "$sha" --arg branch "$branch" --arg repo "$GITHUB_REPOSITORY" '.state=="open" and .base.ref=="dev" and .head.sha==$sha and .head.ref==$branch and .head.repo.full_name==$repo' current.json
+          cd candidate
+          git apply --check ../proposal.patch
+          git apply ../proposal.patch
+          git add -u
+          git -c user.name='AI PR Remediation' -c user.email='ai-remediation@users.noreply.github.com' commit -m "Apply reviewer-approved AI suggestions"
+          git push origin "HEAD:refs/heads/$branch"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$number/comments" -f body="AI remediation committed after quality gate. Please independently review the new commit. No merge performed."

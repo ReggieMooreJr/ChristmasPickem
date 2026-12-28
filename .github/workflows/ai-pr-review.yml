@@ -1,0 +1,20 @@
+name: AI PR Reviewer
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+  pull-requests: read
+  issues: write
+jobs:
+  review:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/ai-review')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python automation/pr_agent.py
+        env:
+          MODE: review
+          GH_TOKEN: ${{ github.token }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          AI_PR_MODEL: ${{ vars.AI_PR_MODEL }}
