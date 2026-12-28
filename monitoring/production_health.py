@@ -28,7 +28,8 @@ with sync_playwright() as p:
     check("PHC-001 Homepage",visit)
     def music():
         visit()
-        page.locator("#christmas-music-toggle").click()
+        if page.locator("#christmas-music-toggle").get_attribute("aria-pressed") != "true":
+            page.locator("#christmas-music-toggle").click()
         page.wait_for_function("document.querySelector('#christmas-music-toggle').getAttribute('aria-pressed') === 'true'")
         # Observe actual media time via a separate audio probe using the same generated WAV.
         page.evaluate("""async () => { const a=new Audio(document.querySelector('#christmas-music-download').href); window.__phcAudio=a; await a.play(); }""")
@@ -66,7 +67,18 @@ with sync_playwright() as p:
             if urlparse(url).netloc==urlparse(BASE).netloc:
                 require(context.request.get(url).ok,"Broken link: "+url)
     check("PHC-013 Navigation",navigation)
+    for filename in ("santa.html","deals.html","calendar.html","rules.html","health-check.html"):
+        check("Page available: "+filename,lambda filename=filename:visit(filename))
+    def health_request():
+        visit("health-check.html")
+        expect(page.locator("#request-health")).to_have_attribute("href","https://github.com/ReggieMooreJr/ChristmasPickem/actions/workflows/production-health.yml")
+        expect(page.locator("#health-reports")).to_be_visible()
+    check("Health request and reports",health_request)
     check("PHC-002 Pickem page",lambda:visit("pickem.html"))
+    def review_panel():
+        expect(page.locator("#ai-review")).to_be_visible()
+        expect(page.locator("#nba-games")).to_be_visible()
+    check("AI review and NBA results panels",review_panel)
     def locked():
         expect(page.locator("#save-picks")).to_be_disabled()
     check("PHC-002b Actual deadline enforcement",locked)
