@@ -19,24 +19,17 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
-      - run: node --test release/validate.test.mjs
-      - run: |
-          pip install pytest pytest-playwright pytest-html
-          if [ -f backend/requirements.txt ]; then pip install -r backend/requirements.txt; fi
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          python -m playwright install --with-deps chromium
-      - run: |
-          python -m http.server 8000 >/tmp/site.log 2>&1 &
-          curl --retry 10 --retry-connrefused --fail http://localhost:8000/
-          BASE_URL=http://localhost:8000 pytest tests/ -v --junitxml=dev-results.xml
+      - name: Shared quality gate
+        run: bash release/quality-gate.sh
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: dev-results
-          path: dev-results.xml
-      - run: |
-          mkdir -p dist
-          rsync -a --prune-empty-dirs --include='*/' --include='*.html' --include='*.css' --include='*.js' --include='*.png' --include='*.jpg' --include='*.jpeg' --include='*.webp' --include='*.svg' --include='*.gif' --include='*.ico' --include='*.ics' --exclude='.git/' --exclude='.github/' --exclude='tests/' --exclude='dist/' --exclude='*' ./ dist/
+          path: |
+            prod-results.xml
+            prod-test-report.html
+      - name: Shared static build
+        run: bash release/build-site.sh
       - uses: actions/upload-artifact@v7
         with:
           name: dev-site
