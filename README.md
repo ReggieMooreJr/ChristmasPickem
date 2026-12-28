@@ -1,3 +1,50 @@
+# Moore-Ross Family Christmas
+
+**Owner:** Reginald L. Moore Jr. | Updated: 2026-12-27
+
+A family holiday website and engineering portfolio spanning frontend development, data engineering, cloud, AI, quality, reliability and controlled delivery.
+
+## Current repository status
+
+The site includes home/slideshow, Pick’em, rules, calendar, Santa letters and deals. Shared CSS and JavaScript preserve the holiday theme. The homepage includes synthesized public-domain Jingle Bells playback/download and authenticated GitHub Actions health-check launch links. Pick entries remain browser-local; calendar code references Supabase events and local fallback; the Python Flask review backend reads Google Sheets and stores AI reports. These are separate data paths, not a verified synchronized database.
+
+Render configuration targets dev with a persistent review disk; Surge preview and production workflows exist. Node.js 24 is the required automation runtime. Production health monitoring code exercises isolated browser CRUD, images and music; SMS delivery and schedule execution remain unverified. The intended owner SMS secret is PRODHC_NUM; never publish secret values.
+
+## Recent changes and open work
+
+- PR #22: health checks, music and SMS work; legacy connect-picks workflow removed from the earlier development branch to address modify/delete conflict. Current dev was recreated from main; do not assume historical branch changes all survived.
+- Rollback 894a603 reverted the failed manual Google Sheets release. Run 51791036753/job 160165611437 failed during validation/preparation; production step skipped.
+- [PR #23](https://github.com/ReggieMooreJr/ChristmasPickem/pull/23): proposed URL/schema validator, fixture tests and manual dev-only release. Not merged or verified at this snapshot.
+- Pending: complete API benchmarks, persistent sanitized failure-learning agent, private Family Memories uploads and Google Photos authorization/API verification. No automatic album sync claim.
+
+## Environments and release policy
+
+| Environment | Branch | URL |
+|---|---|---|
+| DEV / live UAT | dev | https://moore-ross-family-christmas-dev.surge.sh/ |
+| Stable UAT baseline | uat | https://moore-ross-family-christmas-uat.surge.sh/ |
+| Production | main | https://moore-ross-family-christmas.surge.sh/ |
+
+URLs are intended targets; live deployment not verified here. Feature branches → reviewed PR to dev → automated tests → live DEV UAT → owner-authorized production PR → main. No direct main writes or production PR without owner request. Verify branch protection and environment-specific credentials.
+
+## Local setup and testing
+
+Clone the repository, switch to dev and run python3 -m http.server 8000. Open http://localhost:8000. Use Python 3 and Node 24. Install test dependencies and Playwright Chromium before running pytest tests/; inspect individual test prerequisites and use isolated fixtures. Existing tests and workflows are source evidence, not proof of passing runs. Never run write tests against real family records.
+
+## Engineering documentation
+
+[Engineering Technical Documentation Library](engineering-tech-documents/README.md) — 15 technical documents covering architecture, data, cloud, software, DevOps, quality, AI, security, APIs, reliability, performance, product, governance, recovery and ownership. Each begins with a plain-language explanation.
+
+## Privacy and operational limitations
+
+Public static hosting is not private storage. Do not commit family photos without consent, credentials, backups or participant records. Verify Supabase row-level security and authenticated API access. Payment flags are not payment processing. Verify official matchups and results before settlement. Original site reconstruction did not recover original backend or entries. Back up each data store separately; rollback source does not restore data.
+
+## Historical engineering roadmap
+
+The original README is preserved below for historical context. Its proposed-only statuses, environment details and workflow references may be superseded by the current status above; in particular direct production pushes are not authorized.
+
+<details><summary>Original engineering roadmap and handoff guidance</summary>
+
 Moore-Ross Family Christmas
 
 From family holiday MVP to a governed software product
@@ -256,3 +303,5 @@ Use GitHub Issues for defects and enhancements and Pull Requests for reviewed ch
 ────────
 
 Engineering philosophy: Deliver value early, automate repeatable work, make quality a shared responsibility, govern production changes and leave the product easier to operate than it was when you inherited it.
+
+</details>
