@@ -192,7 +192,12 @@
   const sync=()=>{button.textContent=audio.paused?'♫ Play Christmas music':'Ⅱ Pause Christmas music';button.setAttribute('aria-pressed',String(!audio.paused));};
   button.addEventListener('click',async()=>{try{if(audio.paused){await audio.play();}else{audio.pause();}try{localStorage.setItem('christmas-music-enabled',String(!audio.paused));}catch{}status.textContent='';}catch{status.textContent='Tap Play to try again.';}sync();});
   audio.addEventListener('play',sync);audio.addEventListener('pause',sync);
-  try{if(localStorage.getItem('christmas-music-enabled')==='true')audio.play().catch(()=>{});}catch{}
+  let enabled=true;try{enabled=localStorage.getItem('christmas-music-enabled')!=='false';}catch{}
+  const start=()=>{if(!enabled||!audio.paused)return;audio.play().then(()=>{status.textContent='';}).catch(()=>{status.textContent='Music will start when you interact with the page.';});};
+  button.addEventListener('click',()=>{enabled=button.getAttribute('aria-pressed')!=='true';},true);
+  const activate=e=>{if(e.target.closest?.('#christmas-music-toggle'))return;start();};
+  document.addEventListener('click',activate);document.addEventListener('keydown',activate);
+  start();
 })();
 </script>
 </body>
